@@ -323,4 +323,29 @@ mod tests {
         let result = parse_redirect("http://127.0.0.1:9004/?state=st", "st");
         assert!(result.is_err());
     }
+
+    #[test]
+    fn revoke_refresh_token_reports_unreachable_if_the_endpoint_refuses_the_connection() {
+        assert_eq!(
+            revoke_refresh_token("http://127.0.0.1:1", "t"),
+            Err("unreachable".to_string())
+        );
+    }
+
+    #[test]
+    fn disconnect_with_deletes_the_local_token_and_returns_the_revoke_error_if_revoke_fails() {
+        let deleted = std::cell::Cell::new(false);
+
+        let detail = disconnect_with(
+            Some("t".to_string()),
+            |_| Err("unreachable".to_string()),
+            || deleted.set(true),
+        );
+
+        assert_eq!(detail, Some("unreachable".to_string()));
+        assert!(
+            deleted.get(),
+            "the local refresh token must still be deleted"
+        );
+    }
 }
