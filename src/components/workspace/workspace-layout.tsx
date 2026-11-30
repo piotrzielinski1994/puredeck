@@ -11,6 +11,7 @@ import { LogsPanel } from "@/components/workspace/logs-panel";
 import { Main } from "@/components/workspace/main";
 import { MobileShell } from "@/components/workspace/mobile-shell";
 import { Sidebar } from "@/components/workspace/sidebar";
+import { log } from "@/lib/logging/log";
 import { useSettings } from "@/lib/settings/settings-context";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import {
@@ -69,7 +70,9 @@ export function WorkspaceLayout() {
     if (handle === null) {
       return;
     }
-    handle.setLayout(stepSidebarLayout(handle.getLayout(), deltaPct));
+    const next = stepSidebarLayout(handle.getLayout(), deltaPct);
+    log.info(`layout: sidebar resize size=${Math.round(next.sidebar ?? 0)}`);
+    handle.setLayout(next);
   };
 
   useActionHotkeys(

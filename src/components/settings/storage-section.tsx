@@ -1,6 +1,7 @@
 import { cn, useIsMobile } from "@pziel/pureui";
 import { open } from "@tauri-apps/plugin-dialog";
 import { GoogleDriveSection } from "@/components/settings/google-drive-section";
+import { log, logError } from "@/lib/logging/log";
 import { useSettings } from "@/lib/settings/settings-context";
 
 export function StorageSection() {
@@ -9,8 +10,15 @@ export function StorageSection() {
   const { collectionPath } = settings;
 
   const chooseFolder = async (): Promise<void> => {
-    const selected = await open({ directory: true, multiple: false });
+    let selected: unknown;
+    try {
+      selected = await open({ directory: true, multiple: false });
+    } catch (error) {
+      logError("settings: collection folder failed", error);
+      return;
+    }
     if (typeof selected !== "string") {
+      log.info("settings: collection folder cancelled");
       return;
     }
     saveCollectionPath(selected);
