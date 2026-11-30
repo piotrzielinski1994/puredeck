@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { log } from "@/lib/logging/log";
 import {
   DEFAULT_SETTINGS,
   type PanelGroupKey,
@@ -74,17 +75,23 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
   );
 
   const saveLayout = useCallback(
-    (group: PanelGroupKey, layout: PanelLayout) =>
+    (group: PanelGroupKey, layout: PanelLayout) => {
+      log.debug(
+        `layout: persist group=${group} size=${Math.round(layout.sidebar ?? 0)}`,
+      );
       update((base) => ({
         ...base,
         layouts: { ...base.layouts, [group]: layout },
-      })),
+      }));
+    },
     [update],
   );
 
   const saveSidebarCollapsed = useCallback(
-    (collapsed: boolean) =>
-      update((base) => ({ ...base, sidebarCollapsed: collapsed })),
+    (collapsed: boolean) => {
+      log.info(`layout: sidebar collapsed=${collapsed}`);
+      update((base) => ({ ...base, sidebarCollapsed: collapsed }));
+    },
     [update],
   );
 
@@ -95,8 +102,10 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
   );
 
   const saveThemeMode = useCallback(
-    (mode: ThemeMode) =>
-      update((base) => ({ ...base, theme: { ...base.theme, mode } })),
+    (mode: ThemeMode) => {
+      log.info(`settings: theme mode=${mode}`);
+      update((base) => ({ ...base, theme: { ...base.theme, mode } }));
+    },
     [update],
   );
 
@@ -107,17 +116,28 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
   );
 
   const saveLogsPanelOpen = useCallback(
-    (open: boolean) => update((base) => ({ ...base, logsPanelOpen: open })),
+    (open: boolean) => {
+      log.info(`layout: logs panel open=${open}`);
+      update((base) => ({ ...base, logsPanelOpen: open }));
+    },
     [update],
   );
 
   const saveLogsPanelSize = useCallback(
-    (size: number) => update((base) => ({ ...base, logsPanelSize: size })),
+    (size: number) => {
+      log.debug(`layout: persist logs panel size=${Math.round(size)}`);
+      update((base) => ({ ...base, logsPanelSize: size }));
+    },
     [update],
   );
 
   const saveCollectionPath = useCallback(
-    (path: string | undefined) =>
+    (path: string | undefined) => {
+      log.info(
+        path === undefined
+          ? "settings: collection folder reset"
+          : `settings: collection folder path=${path}`,
+      );
       update((base) => {
         const next = { ...base };
         if (path === undefined) {
@@ -126,7 +146,8 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
         }
         next.collectionPath = path;
         return next;
-      }),
+      });
+    },
     [update],
   );
 
@@ -145,7 +166,8 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
   );
 
   const addShortcut = useCallback(
-    (id: ShortcutActionId, hotkey: string) =>
+    (id: ShortcutActionId, hotkey: string) => {
+      log.info(`shortcuts: add action=${id} hotkey=${hotkey}`);
       update((base) => {
         const normalized = safeNormalize(hotkey);
         if (normalized === null) {
@@ -159,12 +181,14 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
           ...base,
           shortcuts: { ...base.shortcuts, [id]: [...current, normalized] },
         };
-      }),
+      });
+    },
     [update],
   );
 
   const removeShortcut = useCallback(
-    (id: ShortcutActionId, hotkey: string) =>
+    (id: ShortcutActionId, hotkey: string) => {
+      log.info(`shortcuts: remove action=${id} hotkey=${hotkey}`);
       update((base) => {
         const normalized = safeNormalize(hotkey) ?? hotkey;
         const current = resolveShortcuts(base.shortcuts)[id];
@@ -175,12 +199,16 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
             [id]: current.filter((binding) => binding !== normalized),
           },
         };
-      }),
+      });
+    },
     [update],
   );
 
   const replaceShortcut = useCallback(
-    (id: ShortcutActionId, oldHotkey: string, newHotkey: string) =>
+    (id: ShortcutActionId, oldHotkey: string, newHotkey: string) => {
+      log.info(
+        `shortcuts: replace action=${id} hotkey=${newHotkey} old=${oldHotkey}`,
+      );
       update((base) => {
         const normalizedNew = safeNormalize(newHotkey);
         if (normalizedNew === null) {
@@ -203,18 +231,21 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
             ),
           },
         };
-      }),
+      });
+    },
     [update],
   );
 
   const resetShortcut = useCallback(
-    (id: ShortcutActionId) =>
+    (id: ShortcutActionId) => {
+      log.info(`shortcuts: reset action=${id}`);
       update((base) => ({
         ...base,
         shortcuts: Object.fromEntries(
           Object.entries(base.shortcuts).filter(([key]) => key !== id),
         ),
-      })),
+      }));
+    },
     [update],
   );
 

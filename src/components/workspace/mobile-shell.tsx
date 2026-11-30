@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LogsPanel } from "@/components/workspace/logs-panel";
 import { Main } from "@/components/workspace/main";
 import { Sidebar } from "@/components/workspace/sidebar";
+import { log } from "@/lib/logging/log";
 import { usePalette } from "@/lib/palette/palette-context";
 
 export function MobileShell() {
@@ -29,7 +30,10 @@ export function MobileShell() {
         <button
           type="button"
           aria-label="Logs"
-          onClick={() => setIsLogsOpen((open) => !open)}
+          onClick={() => {
+            log.info(`layout: logs panel open=${!isLogsOpen}`);
+            setIsLogsOpen(!isLogsOpen);
+          }}
           className={cn(
             "flex min-h-11 w-11 items-center justify-center border-l text-muted-foreground hover:bg-accent hover:text-foreground",
             isLogsOpen && "bg-accent text-foreground",

@@ -2,12 +2,13 @@ import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 import { Button, cn } from "@pziel/pureui";
 import CodeMirror from "@uiw/react-codemirror";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type {
   ThemeColorOverrides,
   ThemeColors,
   ThemeMode,
 } from "@/lib/settings/settings";
+import { log } from "@/lib/logging/log";
 import { useSettings } from "@/lib/settings/settings-context";
 import {
   type EditorColors,
@@ -62,6 +63,31 @@ function ColorEditor() {
   const parsed = parseThemeColors(text);
   const canSave = parsed !== null;
 
+  const commit = useCallback(
+    (raw: string): void => {
+      const value = parseThemeColors(raw);
+      if (!value) {
+        log.warn(
+          `settings: theme colors rejected mode=${effectiveMode} (invalid JSON)`,
+        );
+        return;
+      }
+      const overrides = diffOverrides(value, DEFAULT_THEME_COLORS);
+      const tokens = [overrides.light, overrides.dark].reduce(
+        (sum, mode) =>
+          sum +
+          Object.keys(mode.tokens ?? {}).length +
+          Object.keys(mode.editor ?? {}).length,
+        0,
+      );
+      log.info(
+        `settings: theme colors saved mode=${effectiveMode} tokens=${tokens}`,
+      );
+      saveThemeColors(overrides);
+    },
+    [effectiveMode, saveThemeColors],
+  );
+
   const editorColors = effectiveColors[effectiveMode].editor as EditorColors;
   const isDark = effectiveMode === "dark";
   const extensions = useMemo(
@@ -71,10 +97,7 @@ function ColorEditor() {
           {
             key: "Mod-s",
             run: (view) => {
-              const value = parseThemeColors(view.state.doc.toString());
-              if (value) {
-                saveThemeColors(diffOverrides(value, DEFAULT_THEME_COLORS));
-              }
+              commit(view.state.doc.toString());
               return true;
             },
           },
@@ -82,15 +105,10 @@ function ColorEditor() {
       ),
       ...makeJsonEditorExtensions(editorColors, isDark),
     ],
-    [editorColors, isDark, saveThemeColors],
+    [editorColors, isDark, commit],
   );
 
-  const save = () => {
-    if (!parsed) {
-      return;
-    }
-    saveThemeColors(diffOverrides(parsed, DEFAULT_THEME_COLORS));
-  };
+  const save = () => commit(text);
 
   return (
     <div className="mt-2 flex flex-col gap-2">
