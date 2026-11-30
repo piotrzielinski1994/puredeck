@@ -327,7 +327,7 @@ describe("delete dialog cancel line (AC-010 / TC-015)", () => {
 
     const cancelled = capture
       .withPrefix("deck: ")
-      .filter((line) => line.message.endsWith("cancelled"));
+      .filter((line) => line.message.includes(" cancelled"));
     expect(cancelled).toEqual([
       { level: "info", message: "deck: delete cancelled deck=capitals" },
     ]);
