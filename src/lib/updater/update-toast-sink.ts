@@ -1,6 +1,6 @@
 import type { UpdateToastSink } from "@pziel/pureui";
 import type { ToastHandle } from "@/components/ui/toast";
-import { logMessage } from "@/lib/logging/tauri-log-sink";
+import { log } from "@/lib/logging/log";
 
 type ShowToast = (
   message: string,
@@ -31,10 +31,10 @@ export function createPuredeckUpdateToastSink(
           handle.update(label);
         },
         installing: () => {
-          void logMessage("info", "updater installing");
+          log.info("update: installing");
         },
         failed: () => {
-          void logMessage("error", "updater failed");
+          log.error("update: failed");
         },
       };
     },

@@ -19,12 +19,8 @@ export function createTauriRevlogStore(): RevlogStore {
   };
 
   const save = async (revlog: Revlog): Promise<void> => {
-    await store
-      .set(REVLOG_KEY, revlog)
-      .then(() => store.save())
-      .catch((error) => {
-        console.error("Failed to persist revlog:", error);
-      });
+    await store.set(REVLOG_KEY, revlog);
+    await store.save();
   };
 
   return { load, save };
