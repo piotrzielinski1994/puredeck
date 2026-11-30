@@ -3,12 +3,12 @@ import { keymap } from "@codemirror/view";
 import { Button, cn } from "@pziel/pureui";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useMemo, useState } from "react";
+import { log } from "@/lib/logging/log";
 import type {
   ThemeColorOverrides,
   ThemeColors,
   ThemeMode,
 } from "@/lib/settings/settings";
-import { log } from "@/lib/logging/log";
 import { useSettings } from "@/lib/settings/settings-context";
 import {
   type EditorColors,

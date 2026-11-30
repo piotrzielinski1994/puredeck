@@ -17,11 +17,11 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@pziel/pureui";
 import { Plus, X } from "lucide-react";
-import { log } from "@/lib/logging/log";
 import {
   type Tab,
   useWorkspace,
 } from "@/components/workspace/workspace-context";
+import { log } from "@/lib/logging/log";
 
 function SortableTab({
   tab,
@@ -151,7 +151,6 @@ export function ContentTabs() {
       >
         <Plus className="size-4" />
       </button>
-
     </div>
   );
 }

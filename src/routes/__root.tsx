@@ -20,18 +20,15 @@ import {
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
 import { demoFiles, demoSettings } from "@/lib/collection/demo-seed";
+import { log, logError } from "@/lib/logging/log";
 import {
   createNoopLogStream,
   createTauriLogStream,
 } from "@/lib/logging/log-stream";
-import { log, logError } from "@/lib/logging/log";
 import { PaletteProvider, usePalette } from "@/lib/palette/palette-context";
 import { isDevBrowser } from "@/lib/runtime/environment";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
-import {
-  SettingsProvider,
-  useSettings,
-} from "@/lib/settings/settings-context";
+import { SettingsProvider, useSettings } from "@/lib/settings/settings-context";
 import { createSettingsStore } from "@/lib/settings/store-factory";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { ThemeProvider } from "@/lib/theme/theme-context";
@@ -53,8 +50,7 @@ function ShellPalette() {
   useActionHotkeys(
     {
       "open-command-palette": () => setIsPaletteOpen(!isPaletteOpen),
-      "toggle-logs-panel": () =>
-        saveLogsPanelOpen(!settings.logsPanelOpen),
+      "toggle-logs-panel": () => saveLogsPanelOpen(!settings.logsPanelOpen),
     },
     useEffectiveShortcuts(),
     { preventDefault: true },
