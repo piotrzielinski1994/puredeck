@@ -53,3 +53,11 @@ _Avoid_: backend, provider, storage mode, sync target.
 ### Drive connection
 The authenticated link between puredeck and one Google account, established by OAuth and represented by stored tokens. It is *connected* (valid tokens present) or *disconnected* (none); it is not a deck store itself - the Drive [[Data source]] uses it. Scoped to the hidden per-app Drive folder only (`drive.appdata`), never the user's visible files.
 _Avoid_: login, session, account, sync, integration.
+
+### User action
+One run of a user-initiated operation (button, shortcut, palette entry, menu item, drop, dialog choice, touch control), or the backend command it triggers; the unit that gets exactly one log line.
+_Avoid_: event, interaction, shortcut action (a `ShortcutActionId` is a bindable registry entry, not the run).
+
+### Area prefix
+The lower-case `<area>:` start of every log message (`deck:`, `study:`, ...) that groups lines in the Logs panel.
+_Avoid_: tag, category, channel.
