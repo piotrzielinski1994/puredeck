@@ -1,11 +1,8 @@
+pub mod app;
 mod google_auth;
 pub mod logging;
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! Welcome to puredeck.", name)
-}
+pub use app::greet;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -20,10 +17,11 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .setup(|app| {
             logging::init(app.handle());
+            log::info!("app: setup complete");
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            greet,
+            app::greet,
             google_auth::google_status,
             google_auth::google_connect,
             google_auth::google_disconnect,

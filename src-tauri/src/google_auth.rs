@@ -207,28 +207,36 @@ fn run_oauth_flow(config: &OAuthConfig) -> Result<TokenResponse, String> {
 
 #[tauri::command]
 pub fn google_status() -> Option<GoogleAccountDto> {
-    let config = read_config().ok()?;
-    let refresh_token = read_refresh_token()?;
-    let access_token = refresh_access_token(&config, &refresh_token).ok()?;
-    fetch_email(&access_token)
-        .ok()
-        .map(|email| GoogleAccountDto { email })
+    let start = Instant::now();
+    let result = google_status_inner();
+    let ms = start.elapsed().as_millis();
+    match &result {
+        Ok(dto) => log::debug!("{}", logging::format_google_status_ok(&dto.email, ms)),
+        Err(reason) => log::debug!("{}", logging::format_google_status_none(reason, ms)),
+    }
+    result.ok()
+}
+
+fn google_status_inner() -> Result<GoogleAccountDto, String> {
+    let config = read_config()?;
+    let refresh_token = read_refresh_token().ok_or_else(|| "no refresh token".to_string())?;
+    let access_token = refresh_access_token(&config, &refresh_token)?;
+    let email = fetch_email(&access_token)?;
+    Ok(GoogleAccountDto { email })
 }
 
 #[tauri::command]
 pub fn google_connect() -> Result<GoogleAccountDto, String> {
     let start = Instant::now();
     let result = google_connect_inner();
+    let ms = start.elapsed().as_millis();
     match &result {
-        Ok(dto) => log::info!(
+        Ok(dto) => log::info!("{}", logging::format_google_connect_ok(&dto.email, ms)),
+        Err(error) => log::log!(
+            logging::google_error_level(error),
             "{}",
-            logging::format_google_connect_ok(&dto.email, start.elapsed().as_millis())
+            logging::format_google_connect_err(error, ms)
         ),
-        Err(error) if !logging::is_neutral_outcome(error) => log::error!(
-            "{}",
-            logging::format_google_connect_err(error, start.elapsed().as_millis())
-        ),
-        Err(_) => {}
     }
     result
 }
@@ -245,33 +253,53 @@ fn google_connect_inner() -> Result<GoogleAccountDto, String> {
 #[tauri::command]
 pub fn google_disconnect() -> Result<(), String> {
     let start = Instant::now();
-    let result = google_disconnect_inner();
-    log::info!("{}", logging::format_google_disconnect(start.elapsed().as_millis()));
-    result
+    let revoke_error = disconnect_with(
+        read_refresh_token(),
+        |token| revoke_refresh_token(REVOKE_ENDPOINT, token),
+        delete_refresh_token,
+    );
+    let ms = start.elapsed().as_millis();
+    if let Some(detail) = revoke_error {
+        log::warn!("{}", logging::format_google_revoke_failed(&detail, ms));
+    }
+    log::info!("{}", logging::format_google_disconnect(ms));
+    Ok(())
 }
 
-fn google_disconnect_inner() -> Result<(), String> {
-    if let Some(refresh_token) = read_refresh_token() {
-        let _ = reqwest::blocking::Client::new()
-            .post(REVOKE_ENDPOINT)
-            .form(&[("token", refresh_token.as_str())])
-            .send();
+fn revoke_refresh_token(endpoint: &str, token: &str) -> Result<(), String> {
+    let response = reqwest::blocking::Client::new()
+        .post(endpoint)
+        .form(&[("token", token)])
+        .send()
+        .map_err(|_| "unreachable".to_string())?;
+    if response.status().is_success() {
+        return Ok(());
     }
-    delete_refresh_token();
-    Ok(())
+    Err(format!("status={}", response.status().as_u16()))
+}
+
+fn disconnect_with(
+    token: Option<String>,
+    revoke: impl FnOnce(&str) -> Result<(), String>,
+    delete: impl FnOnce(),
+) -> Option<String> {
+    let revoke_error = token.and_then(|token| revoke(&token).err());
+    delete();
+    revoke_error
 }
 
 #[tauri::command]
 pub fn google_access_token() -> Result<String, String> {
     let start = Instant::now();
     let result = google_access_token_inner();
-    if let Err(error) = &result {
-        if !logging::is_neutral_outcome(error) {
-            log::error!(
-                "{}",
-                logging::format_google_token_err(error, start.elapsed().as_millis())
-            );
-        }
+    let ms = start.elapsed().as_millis();
+    match &result {
+        Ok(_) => log::debug!("{}", logging::format_google_token_ok(ms)),
+        Err(error) => log::log!(
+            logging::google_error_level(error),
+            "{}",
+            logging::format_google_token_err(error, ms)
+        ),
     }
     result
 }
