@@ -35,6 +35,7 @@ pub fn init<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
             Target::new(TargetKind::Webview),
         ])
         .level(log::LevelFilter::Info)
+        .level_for("puredeck_lib", log::LevelFilter::Debug)
         .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepAll)
         .max_file_size(50_000_000)
         .build();
@@ -57,19 +58,43 @@ pub fn log_message(level: String, message: String) {
 }
 
 pub fn format_google_connect_ok(email: &str, ms: u128) -> String {
-    format!("google_connect ok email={email} ({ms}ms)")
+    format!("google: connect ok email={email} ({ms}ms)")
 }
 
 pub fn format_google_connect_err(error: &str, ms: u128) -> String {
-    format!("google_connect failed ({ms}ms): {error}")
+    format!("google: connect failed ({ms}ms): {error}")
 }
 
 pub fn format_google_disconnect(ms: u128) -> String {
-    format!("google_disconnect ok ({ms}ms)")
+    format!("google: disconnect ok ({ms}ms)")
 }
 
 pub fn format_google_token_err(error: &str, ms: u128) -> String {
-    format!("google_access_token failed ({ms}ms): {error}")
+    format!("google: access token failed ({ms}ms): {error}")
+}
+
+pub fn format_google_status_ok(email: &str, ms: u128) -> String {
+    format!("google: status connected email={email} ({ms}ms)")
+}
+
+pub fn format_google_status_none(reason: &str, ms: u128) -> String {
+    format!("google: status not connected ({ms}ms): {reason}")
+}
+
+pub fn format_google_token_ok(ms: u128) -> String {
+    format!("google: access token ok ({ms}ms)")
+}
+
+pub fn format_google_revoke_failed(detail: &str, ms: u128) -> String {
+    format!("google: disconnect revoke failed ({ms}ms): {detail}")
+}
+
+pub fn google_error_level(error: &str) -> log::Level {
+    if is_neutral_outcome(error) {
+        log::Level::Info
+    } else {
+        log::Level::Error
+    }
 }
 
 pub fn is_neutral_outcome(error: &str) -> bool {
