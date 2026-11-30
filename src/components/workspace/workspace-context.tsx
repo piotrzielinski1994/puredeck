@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useToast } from "@/components/ui/toast";
+import { log, logOutcome } from "@/lib/logging/log";
 import { createNoopLogStream, type LogStream } from "@/lib/logging/log-stream";
 import { useSettings } from "@/lib/settings/settings-context";
 import {
@@ -17,6 +18,7 @@ import {
   type Grade,
   gradeReview,
   newCard,
+  Rating,
   type ReviewMap,
 } from "@/lib/study/fsrs";
 import { nowDate } from "@/lib/study/queue";
@@ -45,6 +47,8 @@ import {
 
 export type TabKind = "deck" | "study" | "settings";
 
+export type CardChange = { kind: "add" | "edit" | "remove"; cardId: string };
+
 export type Tab = {
   id: string;
   kind: TabKind;
@@ -59,9 +63,9 @@ type WorkspaceContextValue = {
   activeTabId: string | null;
   tabs: Tab[];
   deckById: (id: string) => Deck | undefined;
-  saveDeck: (deck: Deck) => void;
+  saveDeck: (deck: Deck, change?: CardChange) => void;
   createDeck: () => string;
-  importDecks: (incoming: Deck[]) => number;
+  importDecks: (incoming: Deck[], path?: string) => number;
   renameDeck: (id: string, name: string) => void;
   deleteDeck: (id: string) => void;
   renamingDeckId: string | null;
@@ -193,24 +197,46 @@ export function WorkspaceProvider({
     (cardId: string, grade: Grade) => {
       const now = nowDate();
       const current = reviews[cardId] ?? newCard(now);
-      const { card, log } = gradeReview(scheduler, current, grade, cardId, now);
+      const { card, log: entry } = gradeReview(
+        scheduler,
+        current,
+        grade,
+        cardId,
+        now,
+      );
       const nextReviews = { ...reviews, [cardId]: card };
-      const nextRevlog = [...revlog, { cid: cardId, ...log }];
+      const nextRevlog = [...revlog, { cid: cardId, ...entry }];
       setReviews(nextReviews);
       setRevlog(nextRevlog);
-      reviewStoreInstance.save(nextReviews);
-      revlogStoreInstance.save(nextRevlog);
+      const ids = `card=${cardId} grade=${Rating[grade]}`;
+      void logOutcome(
+        Promise.all([
+          reviewStoreInstance.save(nextReviews),
+          revlogStoreInstance.save(nextRevlog),
+        ]),
+        `study: grade ${ids} due=${card.due.toISOString()}`,
+        `study: grade failed ${ids}`,
+      );
       return card;
     },
     [reviews, revlog, scheduler, reviewStoreInstance, revlogStoreInstance],
   );
 
   const saveDeck = useCallback(
-    (deck: Deck) => {
+    (deck: Deck, change?: CardChange) => {
       setLoadedDecks((current) =>
         current.map((existing) => (existing.id === deck.id ? deck : existing)),
       );
-      collectionStore.save(deck);
+      const [ok, fail] = change
+        ? [
+            `card: ${change.kind} deck=${deck.id} card=${change.cardId}`,
+            `card: ${change.kind} failed deck=${deck.id} card=${change.cardId}`,
+          ]
+        : [
+            `deck: save deck=${deck.id} cards=${deck.cards.length}`,
+            `deck: save failed deck=${deck.id}`,
+          ];
+      void logOutcome(collectionStore.save(deck), ok, fail);
       show("Saved");
     },
     [collectionStore, show],
@@ -273,20 +299,37 @@ export function WorkspaceProvider({
     [openTabIds, saveOpenTabs],
   );
 
-  const openDeck = useCallback((id: string) => openTab(id), [openTab]);
-  const openStudy = useCallback(
-    (deckId: string) => openTab(studyTabId(deckId)),
+  const openKindTab = useCallback(
+    (id: string, kind: TabKind) => {
+      log.info(`tabs: open tab=${id} kind=${kind}`);
+      openTab(id);
+    },
     [openTab],
   );
-  const openSettings = useCallback(() => openTab(SETTINGS_TAB_ID), [openTab]);
+  const openDeck = useCallback(
+    (id: string) => openKindTab(id, "deck"),
+    [openKindTab],
+  );
+  const openStudy = useCallback(
+    (deckId: string) => openKindTab(studyTabId(deckId), "study"),
+    [openKindTab],
+  );
+  const openSettings = useCallback(
+    () => openKindTab(SETTINGS_TAB_ID, "settings"),
+    [openKindTab],
+  );
 
   const setActiveTab = useCallback(
-    (id: string) => saveOpenTabs(openTabIds, id),
+    (id: string) => {
+      log.info(`tabs: activate tab=${id}`);
+      saveOpenTabs(openTabIds, id);
+    },
     [openTabIds, saveOpenTabs],
   );
 
   const closeTab = useCallback(
     (id: string) => {
+      log.info(`tabs: close tab=${id}`);
       const nextOpen = openTabIds.filter((tabId) => tabId !== id);
       const nextActive =
         activeTabId === id ? neighbourAfterClose(openTabIds, id) : activeTabId;
@@ -304,14 +347,18 @@ export function WorkspaceProvider({
     const takenNames = new Set(decks.map((deck) => deck.name));
     const created = newDeck(uniqueDeckName("New Deck", takenNames));
     setLoadedDecks((current) => withDeckUpserted(current, created));
-    collectionStore.save(created);
+    void logOutcome(
+      collectionStore.save(created),
+      `deck: create deck=${created.id} name=${created.name}`,
+      `deck: create failed deck=${created.id}`,
+    );
     openTab(created.id);
     setRenamingDeckId(created.id);
     return created.id;
   }, [decks, collectionStore, openTab]);
 
   const importDecks = useCallback(
-    (incoming: Deck[]): number => {
+    (incoming: Deck[], path?: string): number => {
       const takenIds = new Set(decks.map((deck) => deck.id));
       const imported = incoming.map((deck) => {
         if (takenIds.has(deck.id)) {
@@ -323,17 +370,29 @@ export function WorkspaceProvider({
         return deck;
       });
       setLoadedDecks((current) => [...current, ...imported]);
-      for (const deck of imported) {
-        collectionStore.save(deck);
-      }
+      const ids = `decks=${imported.length}${path === undefined ? "" : ` path=${path}`}`;
+      void logOutcome(
+        Promise.all(imported.map((deck) => collectionStore.save(deck))),
+        `transfer: import ${ids}`,
+        `transfer: import failed ${ids}`,
+      );
       show(`Imported ${imported.length} decks.`);
       return imported.length;
     },
     [decks, collectionStore, show],
   );
 
-  const beginRename = useCallback((id: string) => setRenamingDeckId(id), []);
-  const cancelRename = useCallback(() => setRenamingDeckId(null), []);
+  const beginRename = useCallback((id: string) => {
+    log.info(`deck: rename begin deck=${id}`);
+    setRenamingDeckId(id);
+  }, []);
+  const cancelRename = useCallback(() => {
+    if (renamingDeckId === null) {
+      return;
+    }
+    log.info(`deck: rename cancelled deck=${renamingDeckId}`);
+    setRenamingDeckId(null);
+  }, [renamingDeckId]);
 
   const renameDeck = useCallback(
     (id: string, name: string) => {
@@ -341,11 +400,16 @@ export function WorkspaceProvider({
       const trimmed = name.trim();
       const target = decks.find((deck) => deck.id === id);
       if (trimmed === "" || !target || trimmed === target.name) {
+        log.info(`deck: rename unchanged deck=${id}`);
         return;
       }
       const renamed = { ...target, name: trimmed };
       setLoadedDecks((current) => withDeckUpserted(current, renamed));
-      collectionStore.save(renamed);
+      void logOutcome(
+        collectionStore.save(renamed),
+        `deck: rename deck=${id} name=${trimmed}`,
+        `deck: rename failed deck=${id}`,
+      );
     },
     [decks, collectionStore],
   );
@@ -353,7 +417,11 @@ export function WorkspaceProvider({
   const deleteDeck = useCallback(
     (id: string) => {
       setLoadedDecks((current) => withDeckRemoved(current, id));
-      collectionStore.remove(id);
+      void logOutcome(
+        collectionStore.remove(id),
+        `deck: delete deck=${id}`,
+        `deck: delete failed deck=${id}`,
+      );
       const survivingIds = new Set(
         decks.filter((deck) => deck.id !== id).map((deck) => deck.id),
       );
@@ -367,11 +435,17 @@ export function WorkspaceProvider({
     [decks, collectionStore, openTabIds, activeTabId, saveOpenTabs],
   );
 
-  const requestDeleteDeck = useCallback(
-    (id: string) => setPendingDeleteDeckId(id),
-    [],
-  );
-  const cancelDeleteDeck = useCallback(() => setPendingDeleteDeckId(null), []);
+  const requestDeleteDeck = useCallback((id: string) => {
+    log.info(`deck: delete requested deck=${id}`);
+    setPendingDeleteDeckId(id);
+  }, []);
+  const cancelDeleteDeck = useCallback(() => {
+    if (pendingDeleteDeckId === null) {
+      return;
+    }
+    log.info(`deck: delete cancelled deck=${pendingDeleteDeckId}`);
+    setPendingDeleteDeckId(null);
+  }, [pendingDeleteDeckId]);
   const confirmDeleteDeck = useCallback(() => {
     if (pendingDeleteDeckId !== null) {
       deleteDeck(pendingDeleteDeckId);
@@ -384,7 +458,10 @@ export function WorkspaceProvider({
       setLogLines((current) => [...current, parseLogLine(raw, level)]),
     [],
   );
-  const clearLogLines = useCallback(() => setLogLines([]), []);
+  const clearLogLines = useCallback(() => {
+    log.info("layout: logs panel cleared");
+    setLogLines([]);
+  }, []);
   const logLinesValue = useMemo<LogLinesContextValue>(
     () => ({ logLines, appendLogLine, clearLogLines }),
     [logLines, appendLogLine, clearLogLines],

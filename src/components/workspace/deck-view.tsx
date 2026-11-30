@@ -1,5 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import { CardGrid } from "@/components/workspace/card-grid";
+import type { CardChange } from "@/components/workspace/workspace-context";
 import {
   withCardAdded,
   withCardEdited,
@@ -14,16 +15,20 @@ export function DeckView({
 }: {
   deck: Deck;
   onStudy?: () => void;
-  onSaveDeck?: (deck: Deck) => void;
+  onSaveDeck?: (deck: Deck, change?: CardChange) => void;
 }) {
   const onEditCard = (
     id: string,
     patch: Partial<Pick<Card, "front" | "back">>,
-  ): void => onSaveDeck?.(withCardEdited(deck, id, patch));
+  ): void =>
+    onSaveDeck?.(withCardEdited(deck, id, patch), { kind: "edit", cardId: id });
   const onRemoveCard = (id: string): void =>
-    onSaveDeck?.(withCardRemoved(deck, id));
-  const onAddCard = (front: string, back: string): void =>
-    onSaveDeck?.(withCardAdded(deck, front, back));
+    onSaveDeck?.(withCardRemoved(deck, id), { kind: "remove", cardId: id });
+  const onAddCard = (front: string, back: string): void => {
+    const added = withCardAdded(deck, front, back);
+    const cardId = added.cards[added.cards.length - 1]?.id ?? "";
+    onSaveDeck?.(added, { kind: "add", cardId });
+  };
 
   return (
     <div className="flex h-full flex-col">

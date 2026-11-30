@@ -1,5 +1,6 @@
 import { useActionHotkeys } from "@pziel/pureui";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { log } from "@/lib/logging/log";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import {
   type Card as FsrsCard,
@@ -60,7 +61,13 @@ export function StudyView({
 
   const card = queue[0];
 
-  const flip = () => setIsFlipped(true);
+  const flip = () => {
+    if (!card) {
+      return;
+    }
+    log.info(`study: flip card=${card.id}`);
+    setIsFlipped(true);
+  };
 
   const grade = (value: Grade) => {
     hasGraded.current = true;
