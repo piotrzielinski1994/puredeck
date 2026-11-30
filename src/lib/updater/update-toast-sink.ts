@@ -23,7 +23,13 @@ export function createPuredeckUpdateToastSink(
     present: ({ message, onUpdateNow }) => {
       const handle = show(message, {
         persistent: true,
-        action: { label: "Update now", onClick: onUpdateNow },
+        action: {
+          label: "Update now",
+          onClick: () => {
+            log.info("update: update now");
+            onUpdateNow();
+          },
+        },
       });
       return {
         progress: (label) => {
