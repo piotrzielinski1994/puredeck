@@ -167,7 +167,9 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
 
   const addShortcut = useCallback(
     (id: ShortcutActionId, hotkey: string) => {
-      log.info(`shortcuts: add action=${id} hotkey=${hotkey}`);
+      if (safeNormalize(hotkey) !== null) {
+        log.info(`shortcuts: add action=${id} hotkey=${hotkey}`);
+      }
       update((base) => {
         const normalized = safeNormalize(hotkey);
         if (normalized === null) {
@@ -206,9 +208,11 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
 
   const replaceShortcut = useCallback(
     (id: ShortcutActionId, oldHotkey: string, newHotkey: string) => {
-      log.info(
-        `shortcuts: replace action=${id} hotkey=${newHotkey} old=${oldHotkey}`,
-      );
+      if (safeNormalize(newHotkey) !== null) {
+        log.info(
+          `shortcuts: replace action=${id} hotkey=${newHotkey} old=${oldHotkey}`,
+        );
+      }
       update((base) => {
         const normalizedNew = safeNormalize(newHotkey);
         if (normalizedNew === null) {
