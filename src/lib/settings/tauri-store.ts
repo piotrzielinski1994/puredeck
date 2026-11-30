@@ -1,4 +1,5 @@
 import { LazyStore } from "@tauri-apps/plugin-store";
+import { logError } from "@/lib/logging/log";
 import {
   DEFAULT_SETTINGS,
   mergeSettings,
@@ -45,6 +46,6 @@ async function persist(
     .set(key, value)
     .then(() => store.save())
     .catch((error) => {
-      console.error(`Failed to persist ${key}:`, error);
+      logError(`settings: persist failed key=${key}`, error);
     });
 }

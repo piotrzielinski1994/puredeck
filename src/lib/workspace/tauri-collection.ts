@@ -8,7 +8,7 @@ import {
   remove as removeFile,
   writeTextFile,
 } from "@tauri-apps/plugin-fs";
-import { logMessage } from "@/lib/logging/tauri-log-sink";
+import { log, logError } from "@/lib/logging/log";
 import {
   type CollectionStore,
   parseDeck,
@@ -74,30 +74,27 @@ export function createTauriCollectionStore(
       const root = await collectionRoot(collectionPath);
       const dirExists = await exists(root);
       const names = dirExists ? await jsonFileNames(root) : [];
-      if (names.length === 0) {
+      const source = names.length === 0 ? "demo" : "local";
+      if (source === "demo") {
         await seedDemoDecks(root);
       }
-      return await readDecks(root, slugById);
+      const decks = await readDecks(root, slugById);
+      log.info(`deck: loaded decks=${decks.length} source=${source}`);
+      return decks;
     } catch (error) {
-      console.error("Failed to load collections:", error);
-      void logMessage("error", "deck load failed");
+      logError("deck: load failed source=demo", error);
       return SEED_DECKS;
     }
   };
 
   const save = async (deck: Deck): Promise<void> => {
-    try {
-      const root = await collectionRoot(collectionPath);
-      await mkdir(root, { recursive: true });
-      const slug =
-        slugById.get(deck.id) ??
-        uniqueSlug(slugify(deck.name), new Set(slugById.values()));
-      slugById.set(deck.id, slug);
-      await writeTextFile(`${root}/${slug}.json`, serializeDeck(deck));
-    } catch (error) {
-      console.error("Failed to save deck:", error);
-      void logMessage("error", "deck save failed");
-    }
+    const root = await collectionRoot(collectionPath);
+    await mkdir(root, { recursive: true });
+    const slug =
+      slugById.get(deck.id) ??
+      uniqueSlug(slugify(deck.name), new Set(slugById.values()));
+    slugById.set(deck.id, slug);
+    await writeTextFile(`${root}/${slug}.json`, serializeDeck(deck));
   };
 
   const remove = async (deckId: string): Promise<void> => {
@@ -105,14 +102,9 @@ export function createTauriCollectionStore(
     if (slug === undefined) {
       return;
     }
-    try {
-      const root = await collectionRoot(collectionPath);
-      await removeFile(`${root}/${slug}.json`);
-      slugById.delete(deckId);
-    } catch (error) {
-      console.error("Failed to remove deck:", error);
-      void logMessage("error", "deck remove failed");
-    }
+    const root = await collectionRoot(collectionPath);
+    await removeFile(`${root}/${slug}.json`);
+    slugById.delete(deckId);
   };
 
   return { load, save, remove };

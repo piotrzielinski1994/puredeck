@@ -16,12 +16,8 @@ export function createTauriReviewStore(): ReviewStore {
   };
 
   const save = async (reviews: ReviewMap): Promise<void> => {
-    await store
-      .set(REVIEWS_KEY, reviews)
-      .then(() => store.save())
-      .catch((error) => {
-        console.error("Failed to persist reviews:", error);
-      });
+    await store.set(REVIEWS_KEY, reviews);
+    await store.save();
   };
 
   return { load, save };
