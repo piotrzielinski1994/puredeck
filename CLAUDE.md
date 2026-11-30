@@ -21,6 +21,16 @@ puredeck must be usable on mobile - **especially Android** - not just desktop. T
 - Always shut the app down when finished - never leave it running in the background.
 - `TaskStop` (or killing `npm start`) only stops the `npm`/`tauri dev`/`vite` node procs; the spawned native `target/debug/puredeck` window keeps running detached. Kill all: `pkill -f "target/debug/puredeck"` AND `pkill -f "node_modules/.bin/tauri"` AND `pkill -f "puredeck/node_modules/.bin/vite"`, then confirm with `pgrep -fl "tauri dev|target/debug/puredeck"`.
 
+## Logging (mandatory)
+
+- Every new or extended user action (button, shortcut, palette entry, menu item, drop, dialog choice, touch control) writes one line in the same change, through `log` / `logError` / `logOutcome` from `@/lib/logging/log`. Put the line in the action function all triggers share, never per trigger. Never import `logMessage` or `tauri-log-sink` outside `src/lib/logging/`, and never `console.error` in `src/lib/`.
+- Levels: `debug` (high-frequency or persistence records), `info` (action ran, cancel), `warn` (rejected input, degraded outcome), `error` (failure). A user cancel is `info` ending in `cancelled`, never `error`.
+- Line shape: `<area>: <verb> key=value ...`. Identify things by id (`deck=<id>`, `card=<id>`, `tab=<id>`). Area prefixes: `tabs:`, `deck:`, `card:`, `study:`, `transfer:`, `layout:`, `palette:`, `settings:`, `shortcuts:`, `google:`, `update:`, `app:`.
+- A persist-backed action logs after the write settles (`logOutcome`), so a failed write emits only the `error` line.
+- Every `#[tauri::command]` (except `log_message`) logs its success and each failure branch with `log::` macros. `debug` reaches the file only for `puredeck_lib` (frontend lines arrive through `log_message`, so they count); other crates stay at `info`.
+- High-frequency input (panel drag, Logs search keystrokes, theme editor keystrokes, tab drag-move) logs nothing per event; only the committed result logs.
+- Never log card front/back text, OAuth codes, access tokens or refresh tokens. A deck name appears only in the `deck: create` and `deck: rename` lines.
+
 ## On-disk state
 
 All app state is JSON under the OS app-data dir (see README for the file list). Details to respect
