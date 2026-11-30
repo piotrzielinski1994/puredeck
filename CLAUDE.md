@@ -24,7 +24,7 @@ puredeck must be usable on mobile - **especially Android** - not just desktop. T
 ## Logging (mandatory)
 
 - Every new or extended user action (button, shortcut, palette entry, menu item, drop, dialog choice, touch control) writes one line in the same change, through `log` / `logError` / `logOutcome` from `@/lib/logging/log`. Put the line in the action function all triggers share, never per trigger. Never import `logMessage` or `tauri-log-sink` outside `src/lib/logging/`, and never `console.error` in `src/lib/`.
-- Levels: `debug` (high-frequency or persistence records), `info` (action ran, cancel), `warn` (rejected input, degraded outcome), `error` (failure). A user cancel is `info` ending in `cancelled`, never `error`.
+- Levels: `debug` (high-frequency or persistence records), `info` (action ran, cancel), `warn` (rejected input, degraded outcome), `error` (failure). A user cancel is `info` with the verb `cancelled` (`transfer: import cancelled`, `deck: delete cancelled deck=<id>`), never `error`.
 - Line shape: `<area>: <verb> key=value ...`. Identify things by id (`deck=<id>`, `card=<id>`, `tab=<id>`). Area prefixes: `tabs:`, `deck:`, `card:`, `study:`, `transfer:`, `layout:`, `palette:`, `settings:`, `shortcuts:`, `google:`, `update:`, `app:`.
 - A persist-backed action logs after the write settles (`logOutcome`), so a failed write emits only the `error` line.
 - Every `#[tauri::command]` (except `log_message`) logs its success and each failure branch with `log::` macros. `debug` reaches the file only for `puredeck_lib` (frontend lines arrive through `log_message`, so they count); other crates stay at `info`.

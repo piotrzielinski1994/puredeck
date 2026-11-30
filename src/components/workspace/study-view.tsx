@@ -62,7 +62,7 @@ export function StudyView({
   const card = queue[0];
 
   const flip = () => {
-    if (!card) {
+    if (!card || isFlipped) {
       return;
     }
     log.info(`study: flip card=${card.id}`);
