@@ -199,7 +199,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       show(result.message);
       return;
     }
-    importDecks(result.decks);
+    importDecks(result.decks, result.path);
   };
 
   return (

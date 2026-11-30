@@ -17,6 +17,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@pziel/pureui";
 import { Plus, X } from "lucide-react";
+import { log } from "@/lib/logging/log";
 import {
   type Tab,
   useWorkspace,
@@ -110,6 +111,7 @@ export function ContentTabs() {
     if (from === -1 || to === -1) {
       return;
     }
+    log.info(`tabs: reorder tab=${String(active.id)} index=${to}`);
     reorderTabs(arrayMove(ids, from, to));
   };
 
