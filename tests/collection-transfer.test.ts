@@ -100,6 +100,7 @@ describe("importCollection happy path (TC-004)", () => {
     expect(result).toEqual({
       kind: "done",
       decks: [deckSpanish, deckCapitals],
+      path: "/picked/inbox.json",
     });
     expect(mocks.readTextFile).toHaveBeenCalledWith("/picked/inbox.json");
   });
