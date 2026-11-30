@@ -2,6 +2,22 @@
 
 Briefing for Claude Code. Read [README.md](README.md) first - setup, commands, repo layout. This file lists conventions and the non-obvious bits not visible from reading individual files.
 
+## Shell: this is a Windows checkout
+
+Check where the repo lives before running anything. A path under `/mnt/c/...` (plus `$OS_TYPE=windows`) means the toolchain - Node, npm, cargo, tauri - is the Windows one. Run every command through PowerShell, never WSL bash:
+
+```bash
+powershell.exe -NoProfile -Command "$env:PATH='C:\Users\pzielinski\AppData\Local\mise\shims;'+$env:PATH; cd C:\Users\pzielinski\projects\private\purestack\puredeck; npm run tauri:fast"
+```
+
+Node, npm and cargo come from mise on Windows - a bare `powershell.exe` has no PATH entry for them, hence the prepend. `puredeck` has no `tauri:fast` script yet - use `npx tauri build --no-bundle` there.
+
+A build started from WSL produces a Linux binary (`src-tauri/target/release/puredeck`, own settings dir under `~/.local/share/...`) - a different app the user does not run, so it never verifies their UI.
+
+## Rebuild after every change
+
+After any code change, run the build with the PowerShell command above, so the user can launch the real `.exe`. Do not call the work done before the build passes.
+
 ## Platform targets (mobile is a first-class target)
 
 puredeck must be usable on mobile - **especially Android** - not just desktop. Tauri 2 supports mobile targets, so treat phone/tablet as a shipping platform, not an afterthought:
