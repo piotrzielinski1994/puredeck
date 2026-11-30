@@ -24,6 +24,7 @@ import {
   createNoopLogStream,
   createTauriLogStream,
 } from "@/lib/logging/log-stream";
+import { log, logError } from "@/lib/logging/log";
 import { PaletteProvider, usePalette } from "@/lib/palette/palette-context";
 import { isDevBrowser } from "@/lib/runtime/environment";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -88,16 +89,37 @@ function ShellPalette() {
           name: `Delete deck: ${deck.name}`,
           run: () => requestDeleteDeck(deck.id),
         })),
-      ]}
+      ].map((command) => ({
+        ...command,
+        run: () => {
+          log.info(`palette: run command=${command.key}`);
+          command.run();
+        },
+      }))}
     />
   );
 }
 
 // The Tauri updater/process bindings are injected here because pureui declares
 // no @tauri-apps dep; the dev-browser and jsdom (both non-Tauri) get the noop.
+const loggedCheck: typeof check = async (...args) => {
+  try {
+    const update = await check(...args);
+    log.info(
+      update
+        ? `update: check available=true version=${update.version}`
+        : "update: check available=false",
+    );
+    return update;
+  } catch (error) {
+    logError("update: check failed", error);
+    throw error;
+  }
+};
+
 function createUpdateControllerForEnv() {
   return isTauri()
-    ? createUpdateController({ check, relaunch })
+    ? createUpdateController({ check: loggedCheck, relaunch })
     : createNoopUpdateController();
 }
 
