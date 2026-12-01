@@ -10,8 +10,7 @@ Check where the repo lives before running anything. A path under `/mnt/c/...` (p
 powershell.exe -NoProfile -Command "$env:PATH='C:\Users\pzielinski\AppData\Local\mise\shims;'+$env:PATH; cd C:\Users\pzielinski\projects\private\purestack\puredeck; npm run tauri:fast"
 ```
 
-Node, npm and cargo come from mise on Windows - a bare `powershell.exe` has no PATH entry for them, hence the prepend. `puredeck` has no `tauri:fast` script yet - use `npx tauri build --no-bundle` there.
-
+Node, npm and cargo come from mise on Windows - a bare `powershell.exe` has no PATH entry for them, hence the prepend.
 A build started from WSL produces a Linux binary (`src-tauri/target/release/puredeck`, own settings dir under `~/.local/share/...`) - a different app the user does not run, so it never verifies their UI.
 
 ## Rebuild after every change
@@ -103,6 +102,7 @@ Don't add: one-off task context, debugging notes, things obvious from the code i
 
 ## Before committing
 
+- After every code change, rebuild the app with `npm run tauri:fast` (release, no bundle) - passing tests is not enough. On WSL2 run it, and every other `npm`/`npx`/`cargo` command, through `powershell.exe` on Windows, never in WSL: a WSL run puts Linux binaries in `node_modules` and breaks the Windows tree.
 - Check whether the change makes README.md or CLAUDE.md drift:
   - New script / removed dependency / renamed module -> update README.
   - New convention or gotcha that future-you would miss -> add to CLAUDE.md (or docs/learnings.md).
