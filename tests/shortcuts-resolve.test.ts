@@ -18,6 +18,7 @@ const EXPECTED: Record<ShortcutActionId, string> = {
   "panel-shrink": "Mod+Alt+-",
   "save-active-deck": "Mod+S",
   "toggle-logs-panel": "Mod+J",
+  "toggle-fullscreen": "F11",
 };
 
 const EXPECTED_IDS = Object.keys(EXPECTED).sort();

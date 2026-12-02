@@ -86,6 +86,7 @@ export type Settings = {
   shortcuts: ShortcutOverrides;
   logsPanelOpen: boolean;
   logsPanelSize: number;
+  windowFullscreen: boolean;
   collectionPath?: string;
   googleAccount?: { email: string };
 };
@@ -102,6 +103,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: {},
   logsPanelOpen: false,
   logsPanelSize: 30,
+  windowFullscreen: false,
 };
 
 const THEME_MODES: readonly ThemeMode[] = ["light", "dark", "system"];
@@ -292,6 +294,10 @@ export function mergeSettings(base: Settings, persisted: unknown): Settings {
       typeof persisted.logsPanelSize === "number"
         ? persisted.logsPanelSize
         : base.logsPanelSize,
+    windowFullscreen:
+      typeof persisted.windowFullscreen === "boolean"
+        ? persisted.windowFullscreen
+        : base.windowFullscreen,
     collectionPath:
       typeof persisted.collectionPath === "string"
         ? persisted.collectionPath

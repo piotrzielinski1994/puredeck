@@ -29,6 +29,7 @@ type SettingsContextValue = {
   saveThemeColors: (colors: ThemeColors) => void;
   saveLogsPanelOpen: (open: boolean) => void;
   saveLogsPanelSize: (size: number) => void;
+  saveWindowFullscreen: (fullscreen: boolean) => void;
   saveCollectionPath: (path: string | undefined) => void;
   saveGoogleAccount: (account: { email: string } | undefined) => void;
   addShortcut: (id: ShortcutActionId, hotkey: string) => void;
@@ -119,6 +120,14 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
     (open: boolean) => {
       log.info(`layout: logs panel open=${open}`);
       update((base) => ({ ...base, logsPanelOpen: open }));
+    },
+    [update],
+  );
+
+  const saveWindowFullscreen = useCallback(
+    (fullscreen: boolean) => {
+      log.debug(`layout: persist window fullscreen=${fullscreen}`);
+      update((base) => ({ ...base, windowFullscreen: fullscreen }));
     },
     [update],
   );
@@ -266,6 +275,7 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
       saveThemeColors,
       saveLogsPanelOpen,
       saveLogsPanelSize,
+      saveWindowFullscreen,
       saveCollectionPath,
       saveGoogleAccount,
       addShortcut,
@@ -282,6 +292,7 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
     saveThemeColors,
     saveLogsPanelOpen,
     saveLogsPanelSize,
+    saveWindowFullscreen,
     saveCollectionPath,
     saveGoogleAccount,
     addShortcut,

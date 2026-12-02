@@ -2,6 +2,7 @@ import {
   CommandPalette,
   createAppVersionGetter,
   createNoopUpdateController,
+  createNoopWindowController,
   createUpdateController,
   UpdateChecker,
   UpdaterProvider,
@@ -33,6 +34,13 @@ import { createSettingsStore } from "@/lib/settings/store-factory";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { ThemeProvider } from "@/lib/theme/theme-context";
 import { createPuredeckUpdateToastSink } from "@/lib/updater/update-toast-sink";
+import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
+import { createWindowController } from "@/lib/window/window-controller";
+import {
+  useWindowController,
+  WindowControllerProvider,
+} from "@/lib/window/window-controller-context";
+import { WindowFullscreenSync } from "@/lib/window/window-fullscreen-sync";
 import { createInMemoryCollectionStore } from "@/lib/workspace/in-memory-collection";
 
 function ShellPalette() {
@@ -46,11 +54,13 @@ function ShellPalette() {
   } = useWorkspace();
   const { isOpen: isPaletteOpen, setOpen: setIsPaletteOpen } = usePalette();
   const { saveLogsPanelOpen, settings } = useSettings();
+  const windowController = useWindowController();
 
   useActionHotkeys(
     {
       "open-command-palette": () => setIsPaletteOpen(!isPaletteOpen),
       "toggle-logs-panel": () => saveLogsPanelOpen(!settings.logsPanelOpen),
+      "toggle-fullscreen": () => void toggleFullscreen(windowController),
     },
     useEffectiveShortcuts(),
     { preventDefault: true },
@@ -73,6 +83,11 @@ function ShellPalette() {
           key: "toggle-logs-panel",
           name: "Toggle logs panel",
           run: () => saveLogsPanelOpen(!settings.logsPanelOpen),
+        },
+        {
+          key: "toggle-fullscreen",
+          name: "Toggle fullscreen",
+          run: () => void toggleFullscreen(windowController),
         },
         ...decks.map((deck) => ({
           key: `study-${deck.id}`,
@@ -121,6 +136,10 @@ function createUpdateControllerForEnv() {
 
 const getAppVersion = createAppVersionGetter({ isTauri, getVersion });
 
+function createWindowControllerForEnv() {
+  return isTauri() ? createWindowController() : createNoopWindowController();
+}
+
 // Bridges the injected controller into the ToastProvider's `show`, so the
 // startup checker drives puredeck's own toast presentation (the sink is the
 // app-owned half of the DI seam; pureui owns the flow).
@@ -141,6 +160,7 @@ function RootLayout() {
       : createSettingsStore(),
   );
   const [updateController] = useState(createUpdateControllerForEnv);
+  const [windowController] = useState(createWindowControllerForEnv);
   const [logStream] = useState(() =>
     isTauri() ? createTauriLogStream() : createNoopLogStream(),
   );
@@ -150,25 +170,31 @@ function RootLayout() {
 
   return (
     <SettingsProvider store={store}>
-      <ThemeProvider>
-        <PaletteProvider>
-          <ToastProvider>
-            <UpdaterProvider
-              controller={updateController}
-              getVersion={getAppVersion}
-            >
-              <WorkspaceProvider logStream={logStream} store={collectionStore}>
-                <div className="h-screen">
-                  <Outlet />
-                </div>
-                <ShellPalette />
-                <DeleteDeckDialog />
-              </WorkspaceProvider>
-              <UpdateCheckerBridge controller={updateController} />
-            </UpdaterProvider>
-          </ToastProvider>
-        </PaletteProvider>
-      </ThemeProvider>
+      <WindowFullscreenSync controller={windowController} />
+      <WindowControllerProvider controller={windowController}>
+        <ThemeProvider>
+          <PaletteProvider>
+            <ToastProvider>
+              <UpdaterProvider
+                controller={updateController}
+                getVersion={getAppVersion}
+              >
+                <WorkspaceProvider
+                  logStream={logStream}
+                  store={collectionStore}
+                >
+                  <div className="h-screen">
+                    <Outlet />
+                  </div>
+                  <ShellPalette />
+                  <DeleteDeckDialog />
+                </WorkspaceProvider>
+                <UpdateCheckerBridge controller={updateController} />
+              </UpdaterProvider>
+            </ToastProvider>
+          </PaletteProvider>
+        </ThemeProvider>
+      </WindowControllerProvider>
     </SettingsProvider>
   );
 }

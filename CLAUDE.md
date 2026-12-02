@@ -51,7 +51,7 @@ puredeck must be usable on mobile - **especially Android** - not just desktop. T
 All app state is JSON under the OS app-data dir (see README for the file list). Details to respect
 when touching persistence:
 
-- `settings.json` - panel layout, sidebar-collapsed, open tabs, theme mode + per-mode color
+- `settings.json` - panel layout, sidebar-collapsed, window fullscreen (restored on launch), open tabs, theme mode + per-mode color
   overrides (sparse: only tokens differing from the built-in default; customized in Settings >
   Theme), the optional `collectionPath` (custom deck folder; unset = default app-data
   `collections/`), and the optional `googleAccount` (`{ email }`; the display cache for a connected
