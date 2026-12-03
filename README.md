@@ -13,7 +13,10 @@ not just desktop.
 Desktop builds include an in-app auto-updater (Settings > Updates): on launch and via "Check for
 updates" the app checks `puredeck/releases/latest` for a newer version, downloads the signed
 update package and relaunches. The updater backend is desktop-only; mobile targets keep shipping
-through the normal store/app releases.
+through the normal store/app releases. Each release also publishes bsdiff patches from the previous
+release plus a `deltas.json` manifest; the app downloads the small patch when it has the previous
+installer cached, else it falls back to the full download, so the first delta comes on the second
+in-app update.
 
 ## Prerequisites
 
