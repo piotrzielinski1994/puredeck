@@ -327,11 +327,9 @@ async fn find_update(app: &tauri::AppHandle) -> Result<Option<tauri_plugin_updat
 
 #[tauri::command]
 pub async fn update_check(app: tauri::AppHandle) -> Result<Option<UpdateSummary>, String> {
-    let found = find_update(&app).await;
-    log_lookup(&found.as_ref().map(|update| update.as_ref().map(|u| u.version.clone())).map_err(Clone::clone));
-    Ok(found?.map(|update| UpdateSummary {
-        version: update.version,
-    }))
+    let found = find_update(&app).await.map(|update| update.map(|u| u.version));
+    log_lookup(&found);
+    Ok(found?.map(|version| UpdateSummary { version }))
 }
 
 async fn install_update(app: &tauri::AppHandle) -> Result<(), String> {
