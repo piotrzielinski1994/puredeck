@@ -61,3 +61,27 @@ _Avoid_: event, interaction, shortcut action (a `ShortcutActionId` is a bindable
 ### Area prefix
 The lower-case `<area>:` start of every log message (`deck:`, `study:`, ...) that groups lines in the Logs panel.
 _Avoid_: tag, category, channel.
+
+### Base release
+The newest published release that is not a draft, not a prerelease and not the release being built; the version stable users run when the new release appears.
+_Avoid_: previous release, old release, last release.
+
+### Updater artifact
+The file `latest.json` points at for one platform key (the installer itself in Tauri v2: `.exe`, `.msi`, `.AppImage`, `.deb`, `.rpm`, `.app.tar.gz`).
+_Avoid_: bundle, package, installer (when the updater file is meant).
+
+### Delta patch
+A bsdiff patch that turns the [[Base release]] [[Updater artifact]] into the new release's artifact for the same platform key.
+_Avoid_: diff, delta update, incremental update.
+
+### Delta manifest
+The `deltas.json` release asset that lists every [[Delta patch]] of a release with its versions, platform keys and hashes.
+_Avoid_: patch index, delta list.
+
+### Patch base
+The cached [[Updater artifact]] of the running version (`<app_data_dir>/updates/`), the input a [[Delta patch]] applies to.
+_Avoid_: cache, old bundle, base file.
+
+### Full download
+The pre-F3 update path: the updater plugin downloads the whole [[Updater artifact]]; every delta miss falls back to it.
+_Avoid_: normal update, regular download, fallback (alone).
