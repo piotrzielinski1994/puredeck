@@ -1,9 +1,7 @@
 import {
   CommandPalette,
   createAppVersionGetter,
-  createNoopUpdateController,
   createNoopWindowController,
-  createUpdateController,
   UpdateChecker,
   UpdaterProvider,
   useActionHotkeys,
@@ -11,8 +9,6 @@ import {
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
-import { relaunch } from "@tauri-apps/plugin-process";
-import { check } from "@tauri-apps/plugin-updater";
 import { useState } from "react";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
@@ -21,7 +17,7 @@ import {
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
 import { demoFiles, demoSettings } from "@/lib/collection/demo-seed";
-import { log, logError } from "@/lib/logging/log";
+import { log } from "@/lib/logging/log";
 import {
   createNoopLogStream,
   createTauriLogStream,
@@ -33,6 +29,7 @@ import { SettingsProvider, useSettings } from "@/lib/settings/settings-context";
 import { createSettingsStore } from "@/lib/settings/store-factory";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { ThemeProvider } from "@/lib/theme/theme-context";
+import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
 import { createPuredeckUpdateToastSink } from "@/lib/updater/update-toast-sink";
 import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
 import { createWindowController } from "@/lib/window/window-controller";
@@ -109,29 +106,6 @@ function ShellPalette() {
       }))}
     />
   );
-}
-
-// The Tauri updater/process bindings are injected here because pureui declares
-// no @tauri-apps dep; the dev-browser and jsdom (both non-Tauri) get the noop.
-const loggedCheck: typeof check = async (...args) => {
-  try {
-    const update = await check(...args);
-    log.info(
-      update
-        ? `update: check available=true version=${update.version}`
-        : "update: check available=false",
-    );
-    return update;
-  } catch (error) {
-    logError("update: check failed", error);
-    throw error;
-  }
-};
-
-function createUpdateControllerForEnv() {
-  return isTauri()
-    ? createUpdateController({ check: loggedCheck, relaunch })
-    : createNoopUpdateController();
 }
 
 const getAppVersion = createAppVersionGetter({ isTauri, getVersion });
