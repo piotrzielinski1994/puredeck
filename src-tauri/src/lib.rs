@@ -1,4 +1,6 @@
 pub mod app;
+#[cfg(desktop)]
+mod delta_update;
 mod google_auth;
 pub mod logging;
 
@@ -26,7 +28,11 @@ pub fn run() {
             google_auth::google_connect,
             google_auth::google_disconnect,
             google_auth::google_access_token,
-            logging::log_message
+            logging::log_message,
+            #[cfg(desktop)]
+            delta_update::update_check,
+            #[cfg(desktop)]
+            delta_update::update_install
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
