@@ -38,6 +38,8 @@ npm install
 | `npm start` | Run the app in development (`tauri dev`). |
 | `npm run tauri build` | Build the distributable desktop bundle. |
 | `npm run tauri:fast` | Build the release app without installers (`tauri build --no-bundle`). |
+| `npm run storybook` | Run Storybook for the app's components on port 6006. |
+| `npm run build-storybook` | Build the static Storybook into `storybook-static/`. |
 
 Building a release bundle with updater artifacts requires the signing keypair:
 `TAURI_SIGNING_PRIVATE_KEY` (the private key string or `TAURI_SIGNING_PRIVATE_KEY_PATH`) and
