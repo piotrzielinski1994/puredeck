@@ -45,12 +45,16 @@ Building a release bundle with updater artifacts requires the signing keypair:
 `TAURI_SIGNING_PRIVATE_KEY` (the private key string or `TAURI_SIGNING_PRIVATE_KEY_PATH`) and
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The keypair lives in the private config dir
 (`programs/tauri/puredeck.key` + `.pub`), and CI reads the key from the GitHub repo secrets
-(`TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`).
+(`TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). The Android APK is built by
+[`android.yml`](.github/workflows/android.yml) after the desktop release job and signed with the
+keystore from the `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS`
+secrets; keep a private backup of that keystore, since a new key breaks in-place APK updates.
 
 ## Installing
 
 - **macOS (Homebrew):** `brew install --cask piotrzielinski1994/tap/puredeck`
 - **Windows (winget):** `winget install pzielinski.puredeck`
+- **Android (sideload):** download `puredeck_<version>_android-arm64.apk` from the [latest Release](https://github.com/piotrzielinski1994/puredeck/releases/latest) and allow installs from unknown sources; [Obtainium](https://github.com/ImranR98/Obtainium) can track the repo for updates.
 - **Any OS (manual):** download the installer for your platform from the [latest Release](https://github.com/piotrzielinski1994/puredeck/releases/latest).
 
 Both package manifests are updated automatically on every published Release: the Homebrew cask via

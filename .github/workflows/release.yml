@@ -22,3 +22,10 @@ jobs:
       releaseName: ${{ inputs.releaseName }}
       use-mise: true
     secrets: inherit
+
+  android:
+    needs: release
+    uses: ./.github/workflows/android.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit
