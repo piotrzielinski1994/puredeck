@@ -48,7 +48,8 @@ Building a release bundle with updater artifacts requires the signing keypair:
 (`TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). The Android APK is built by
 [`android.yml`](.github/workflows/android.yml) after the desktop release job and signed with the
 keystore from the `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS`
-secrets; keep a private backup of that keystore, since a new key breaks in-place APK updates.
+secrets; the keystore lives in the private config dir (`programs/tauri/puredeck-android.jks` +
+`.properties`), and a new key breaks in-place APK updates.
 
 ## Installing
 
