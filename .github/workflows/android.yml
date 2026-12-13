@@ -50,7 +50,9 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Point NDK_HOME at the preinstalled NDK
-        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+        run: |
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "RANLIB_aarch64_linux_android=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib" >> "$GITHUB_ENV"
 
       - name: Install frontend dependencies
         run: npm ci
