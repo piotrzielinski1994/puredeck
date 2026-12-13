@@ -47,6 +47,16 @@ Building a release bundle with updater artifacts requires the signing keypair:
 (`programs/tauri/puredeck.key` + `.pub`), and CI reads the key from the GitHub repo secrets
 (`TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`).
 
+## Installing
+
+- **macOS (Homebrew):** `brew install --cask piotrzielinski1994/tap/puredeck`
+- **Windows (winget):** `winget install pzielinski.puredeck`
+- **Any OS (manual):** download the installer for your platform from the [latest Release](https://github.com/piotrzielinski1994/puredeck/releases/latest).
+
+Both package manifests are updated automatically on every published Release: the Homebrew cask via
+[`publish-cask.yml`](.github/workflows/publish-cask.yml) and the winget manifest via
+[`publish-winget.yml`](.github/workflows/publish-winget.yml).
+
 ## Where your data lives
 
 All app state is JSON under the OS app-data dir:
