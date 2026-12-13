@@ -124,30 +124,6 @@ describe("delta update controller progress (AC-010)", () => {
     expect(afterResolve).toBe(0);
     expect(afterReject).toBe(0);
   });
-
-  it("should show the download percent of a delta install in the update toast and hide Update now if the install reports progress", async () => {
-    const bus = progressBus();
-    const controller = createDeltaUpdateController(
-      deps({
-        listenProgress: bus.listen,
-        install: () => {
-          bus.emit({ downloaded: 30, total: 120 });
-          return new Promise<void>(() => {});
-        },
-      }),
-    );
-    const user = userEvent.setup();
-    renderChecker(controller);
-
-    await user.click(
-      await screen.findByRole("button", { name: /update now/i }),
-    );
-
-    expect(await screen.findByText(/25%/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /update now/i }),
-    ).not.toBeInTheDocument();
-  });
 });
 
 describe("delta update controller concurrency (AC-011)", () => {

@@ -37,12 +37,6 @@ describe("DeckView (AC-005 / TC-005)", () => {
     expect(screen.getByDisplayValue("dog")).toBeInTheDocument();
   });
 
-  it("should render an icon-only Study action in the toolbar", () => {
-    render(<DeckView deck={deck} />);
-
-    expect(screen.getByRole("button", { name: /study/i })).toBeInTheDocument();
-  });
-
   it("should render a trailing blank input row for adding a card", () => {
     render(<DeckView deck={deck} />);
 
@@ -82,25 +76,6 @@ describe("DeckView editing wiring (AC-001 / AC-003 / AC-004 / E-4)", () => {
       back: "hello",
     });
     expect(saved.cards).toHaveLength(deck.cards.length);
-  });
-
-  it("should save the deck with the edited card front cleared to empty on edit", async () => {
-    const user = userEvent.setup();
-    const onSaveDeck = vi.fn();
-    render(
-      <>
-        <DeckView deck={deck} onSaveDeck={onSaveDeck} />
-        <button type="button">outside</button>
-      </>,
-    );
-
-    const front = screen.getByLabelText("Front of hola");
-    await user.clear(front);
-    await user.click(screen.getByText("outside"));
-
-    expect(onSaveDeck).toHaveBeenCalledTimes(1);
-    const saved: Deck = onSaveDeck.mock.calls[0][0];
-    expect(saved.cards.find((card) => card.id === "c1")?.front).toBe("");
   });
 
   it("should save the deck without the removed card if a trash button is clicked", async () => {

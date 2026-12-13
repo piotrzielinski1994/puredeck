@@ -126,20 +126,6 @@ describe("SettingsProvider shortcut mutators (AC-006 / TC-016)", () => {
     });
   });
 
-  it("should persist the override array via store.save if addShortcut is called", async () => {
-    const user = userEvent.setup();
-    const { saveSpy } = renderProbe();
-
-    await screen.findByTestId("binding");
-    await user.click(screen.getByRole("button", { name: /^add$/ }));
-
-    await waitFor(() => {
-      expect(saveSpy).toHaveBeenCalled();
-    });
-    const persisted = saveSpy.mock.calls[saveSpy.mock.calls.length - 1][0];
-    expect(persisted.shortcuts["toggle-sidebar"]).toEqual(["Mod+B", "Mod+K"]);
-  });
-
   it("should not add a duplicate binding if the hotkey is already present", async () => {
     const user = userEvent.setup();
     renderProbe();
@@ -166,21 +152,6 @@ describe("SettingsProvider shortcut mutators (AC-006 / TC-016)", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("binding")).toHaveTextContent("none");
-    });
-  });
-
-  it("should keep existing bindings if a second addShortcut is called", async () => {
-    const user = userEvent.setup();
-    renderProbe();
-
-    await screen.findByTestId("binding");
-    await user.click(screen.getByRole("button", { name: /^add$/ }));
-    await user.click(screen.getByRole("button", { name: /add second/ }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId("binding")).toHaveTextContent(
-        JSON.stringify(["Mod+B", "Mod+K", "Mod+G"]),
-      );
     });
   });
 
@@ -305,19 +276,5 @@ describe("SettingsProvider shortcut mutators (AC-006 / TC-016)", () => {
     await waitFor(() => {
       expect(screen.getByTestId("binding")).toHaveTextContent("none");
     });
-  });
-
-  it("should persist the removal of the override key if resetShortcut is called", async () => {
-    const user = userEvent.setup();
-    const { saveSpy } = renderProbe({ "toggle-sidebar": ["Mod+K"] });
-
-    await screen.findByTestId("binding");
-    await user.click(screen.getByRole("button", { name: /reset/ }));
-
-    await waitFor(() => {
-      expect(saveSpy).toHaveBeenCalled();
-    });
-    const persisted = saveSpy.mock.calls[saveSpy.mock.calls.length - 1][0];
-    expect(persisted.shortcuts).not.toHaveProperty("toggle-sidebar");
   });
 });

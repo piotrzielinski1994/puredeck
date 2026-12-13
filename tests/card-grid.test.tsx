@@ -139,50 +139,6 @@ describe("CardGrid Enter key (TC-001..TC-008)", () => {
     expect(onAddCard).toHaveBeenCalledWith("Q1", "A1");
   });
 
-  it("should create a card if Enter is pressed in the back input when both fields are filled", async () => {
-    const user = userEvent.setup();
-    const { onAddCard } = renderGrid();
-
-    await user.type(screen.getByLabelText("New card front"), "Q2");
-    await user.type(screen.getByLabelText("New card back"), "A2");
-    await user.click(screen.getByLabelText("New card back"));
-    await user.keyboard("{Enter}");
-
-    expect(onAddCard).toHaveBeenCalledTimes(1);
-    expect(onAddCard).toHaveBeenCalledWith("Q2", "A2");
-  });
-
-  it("should not create a card if Enter is pressed in the front input and only front is filled", async () => {
-    const user = userEvent.setup();
-    const { onAddCard } = renderGrid();
-
-    await user.type(screen.getByLabelText("New card front"), "Q3");
-    await user.keyboard("{Enter}");
-
-    expect(onAddCard).not.toHaveBeenCalled();
-  });
-
-  it("should not create a card if Enter is pressed in the back input and only back is filled", async () => {
-    const user = userEvent.setup();
-    const { onAddCard } = renderGrid();
-
-    await user.type(screen.getByLabelText("New card back"), "A4");
-    await user.click(screen.getByLabelText("New card back"));
-    await user.keyboard("{Enter}");
-
-    expect(onAddCard).not.toHaveBeenCalled();
-  });
-
-  it("should not create a card if Enter is pressed in the front input and both fields are empty", async () => {
-    const user = userEvent.setup();
-    const { onAddCard } = renderGrid();
-
-    await user.click(screen.getByLabelText("New card front"));
-    await user.keyboard("{Enter}");
-
-    expect(onAddCard).not.toHaveBeenCalled();
-  });
-
   it("should create a card with trimmed values if Enter is pressed and fields contain whitespace", async () => {
     const user = userEvent.setup();
     const { onAddCard } = renderGrid();

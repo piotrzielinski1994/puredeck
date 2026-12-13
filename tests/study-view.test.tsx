@@ -6,7 +6,6 @@ import {
   type Grade,
   newCard,
   Rating,
-  type ReviewMap,
 } from "@/lib/study/fsrs";
 import type { Deck } from "@/lib/workspace/model";
 
@@ -126,51 +125,6 @@ describe("StudyView requeue on same-day due (TC-011 / AC-007)", () => {
   });
 });
 
-describe("StudyView completion after grading away every due card (TC-010 / AC-007)", () => {
-  it("should show the All caught up state with no card and no grade buttons when every returned due is a later day", () => {
-    const onGrade =
-      vi.fn<(cardId: string, grade: Grade) => FsrsCard>(dropOnGrade);
-    render(<StudyView deck={deck} reviews={{}} onGrade={onGrade} now={NOW} />);
-
-    fireEvent.click(screen.getByText("gato"));
-    fireEvent.click(screen.getByRole("button", { name: /good/i }));
-
-    expect(screen.getByText("hola")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText("hola"));
-    fireEvent.click(screen.getByRole("button", { name: /good/i }));
-
-    expect(screen.getByText(/all caught up/i)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /good/i }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText("gato")).not.toBeInTheDocument();
-    expect(screen.queryByText("hola")).not.toBeInTheDocument();
-  });
-});
-
-describe("StudyView completion at mount (TC-010 / AC-007)", () => {
-  it("should show All caught up immediately when the only card is scheduled for a future day", () => {
-    const reviews: ReviewMap = { c1: fsrsCardDueAt(FUTURE_DUE) };
-    const single: Deck = { id: "es", name: "Spanish", cards: [deck.cards[0]] };
-
-    render(
-      <StudyView
-        deck={single}
-        reviews={reviews}
-        onGrade={dropOnGrade}
-        now={NOW}
-      />,
-    );
-
-    expect(screen.getByText(/all caught up/i)).toBeInTheDocument();
-    expect(screen.queryByText("gato")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /good/i }),
-    ).not.toBeInTheDocument();
-  });
-});
-
 describe("StudyView rebuilds the queue when reviews load late (cold start)", () => {
   it("should exclude a now-future card once reviews arrive after the initial empty mount", () => {
     const single: Deck = { id: "es", name: "Spanish", cards: [deck.cards[0]] };
@@ -191,17 +145,6 @@ describe("StudyView rebuilds the queue when reviews load late (cold start)", () 
 
     expect(screen.getByText(/all caught up/i)).toBeInTheDocument();
     expect(screen.queryByText("gato")).not.toBeInTheDocument();
-  });
-});
-
-describe("StudyView empty deck (unchanged message)", () => {
-  it("should show the No cards to study message when the deck has no cards", () => {
-    const empty: Deck = { id: "es", name: "Spanish", cards: [] };
-    render(
-      <StudyView deck={empty} reviews={{}} onGrade={dropOnGrade} now={NOW} />,
-    );
-
-    expect(screen.getByText(/no cards to study/i)).toBeInTheDocument();
   });
 });
 

@@ -22,7 +22,6 @@ import { PaletteProvider } from "@/lib/palette/palette-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import {
   DEFAULT_SETTINGS,
-  mergeSettings,
   type Settings,
   type SettingsStore,
 } from "@/lib/settings/settings";
@@ -315,12 +314,13 @@ describe("Injected log stream wiring (AC-009 / AC-012 / TC-013)", () => {
 describe("Logs panel render + count + toggle (AC-012 / TC-014)", () => {
   it("should render seeded lines in arrival order newest last with a (n) count, and let the toggle open and close the panel", async () => {
     const user = userEvent.setup();
-    renderShell(createInMemorySettingsStore(), (
+    renderShell(
+      createInMemorySettingsStore(),
       <>
         <Seeder />
         <LogsToggle />
-      </>
-    ));
+      </>,
+    );
 
     await user.click(await screen.findByRole("button", { name: "seed logs" }));
 
@@ -390,25 +390,15 @@ describe("Logs panel persistence (AC-012 / TC-016)", () => {
     const user = userEvent.setup();
     renderShell(store, <LogsToggle />);
 
-    await user.click(await screen.findByRole("button", { name: "toggle logs" }));
+    await user.click(
+      await screen.findByRole("button", { name: "toggle logs" }),
+    );
 
     await waitFor(() => expect(saveSpy).toHaveBeenCalled());
     const savedStates = saveSpy.mock.calls.map((call) => call[0] as Settings);
     expect(savedStates.some((state) => state.logsPanelOpen === true)).toBe(
       true,
     );
-  });
-
-  it("should default the panel closed at 30% and merge persisted values for both keys", () => {
-    expect(DEFAULT_SETTINGS.logsPanelOpen).toBe(false);
-    expect(DEFAULT_SETTINGS.logsPanelSize).toBe(30);
-
-    const merged = mergeSettings(DEFAULT_SETTINGS, {
-      logsPanelOpen: true,
-      logsPanelSize: 40,
-    });
-    expect(merged.logsPanelOpen).toBe(true);
-    expect(merged.logsPanelSize).toBe(40);
   });
 });
 

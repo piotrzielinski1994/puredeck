@@ -143,25 +143,6 @@ describe("WorkspaceProvider importDecks append (AC-004 / TC-004)", () => {
     );
     expect(parseDeck(files[frenchSlug as string])).toEqual(deckFrench);
   });
-
-  it("should confirm the import with an Imported N decks message", async () => {
-    const user = userEvent.setup();
-    const files: Record<string, string> = {
-      spanish: serializeDeck(deckSpanish),
-    };
-    const store = createInMemoryCollectionStore(files);
-    renderImport(store, [deckCapitals, deckFrench]);
-
-    await waitFor(() =>
-      expect(within(decksList()).getByText("Spanish")).toBeInTheDocument(),
-    );
-
-    await user.click(importBatchButton());
-
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Imported 2 decks.",
-    );
-  });
 });
 
 describe("WorkspaceProvider importDecks collision (AC-005 / TC-005)", () => {

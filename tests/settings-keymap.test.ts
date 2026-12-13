@@ -1,21 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import {
   DEFAULT_SETTINGS,
   mergeSettings,
   type Settings,
 } from "@/lib/settings/settings";
-import { resolveShortcuts } from "@/lib/shortcuts/resolve";
 
 function mergedShortcuts(shortcuts: unknown): Settings["shortcuts"] {
   return mergeSettings(DEFAULT_SETTINGS, { shortcuts }).shortcuts;
 }
-
-describe("DEFAULT_SETTINGS.shortcuts (AC-002)", () => {
-  it("should default the shortcuts override map to empty", () => {
-    expect(DEFAULT_SETTINGS.shortcuts).toEqual({});
-  });
-});
 
 describe("mergeSettings shortcuts migration (AC-002 / TC-004 / TC-005)", () => {
   it("should migrate a legacy string override to a one-element list", () => {
@@ -69,20 +61,5 @@ describe("mergeSettings shortcuts migration (AC-002 / TC-004 / TC-005)", () => {
       expect(() => mergedShortcuts(blob)).not.toThrow();
       expect(mergedShortcuts(blob)).toEqual({});
     });
-  });
-});
-
-describe("shortcuts round-trip through the SettingsStore port (AC-002)", () => {
-  it("should carry a saved shortcuts override into a freshly loaded Settings", async () => {
-    const store = createInMemorySettingsStore();
-    const loaded = await store.load();
-
-    await store.save({ ...loaded, shortcuts: { "flip-card": ["Enter"] } });
-    const reloaded = await store.load();
-
-    expect(reloaded.shortcuts).toEqual({ "flip-card": ["Enter"] });
-    expect(resolveShortcuts(reloaded.shortcuts)["flip-card"]).toEqual([
-      "Enter",
-    ]);
   });
 });

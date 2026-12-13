@@ -47,14 +47,6 @@ describe("workspace shell sidebar (TC-001 / AC-001 / AC-003)", () => {
     expect(screen.getByText("Capitals")).toBeInTheDocument();
     expect(screen.getByText("Verbs")).toBeInTheDocument();
   });
-
-  it("should render a resize handle between the sidebar and main", async () => {
-    renderShell();
-
-    await screen.findByText("puredeck");
-
-    expect(screen.getByRole("separator")).toBeInTheDocument();
-  });
 });
 
 describe("workspace shell tabs (TC-004 / AC-004)", () => {

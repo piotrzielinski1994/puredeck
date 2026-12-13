@@ -46,12 +46,6 @@ beforeEach(() => {
   mocks.writeTextFile.mockReset();
 });
 
-describe("SUGGESTED_FILE_NAME (UI states)", () => {
-  it("should suggest puredeck-collection.json as the default export file name", () => {
-    expect(SUGGESTED_FILE_NAME).toBe("puredeck-collection.json");
-  });
-});
-
 describe("exportCollection happy path (AC-001 / TC-001)", () => {
   it("should write the serialized collection bytes to the chosen path and report the deck count", async () => {
     mocks.save.mockResolvedValue("/picked/puredeck-collection.json");

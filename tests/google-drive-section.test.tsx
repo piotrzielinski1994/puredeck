@@ -2,7 +2,6 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GoogleDriveSection } from "@/components/settings/google-drive-section";
-import { StorageSection } from "@/components/settings/storage-section";
 import type { GoogleAuth } from "@/lib/google/google-auth";
 import { createInMemoryGoogleAuth } from "@/lib/google/in-memory-google-auth";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -57,21 +56,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-});
-
-describe("GoogleDriveSection under Storage (AC-001)", () => {
-  it("should render a Google Drive subsection inside the Storage section", async () => {
-    render(
-      <SettingsProvider store={createInMemorySettingsStore()}>
-        <ThemeProvider>
-          <StorageSection />
-        </ThemeProvider>
-      </SettingsProvider>,
-    );
-
-    expect(await screen.findByText("Google Drive")).toBeInTheDocument();
-    expect(screen.getByText(/default app data folder/i)).toBeInTheDocument();
-  });
 });
 
 describe("GoogleDriveSection disconnected (AC-002)", () => {

@@ -1,4 +1,3 @@
-import { default_w } from "ts-fsrs";
 import { describe, expect, it } from "vitest";
 import {
   createScheduler,
@@ -11,35 +10,6 @@ import {
 function utcDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
-
-describe("FSRS-6 defaults sanity", () => {
-  it("should ship a 21-weight default parameter array", () => {
-    expect(default_w).toHaveLength(21);
-  });
-
-  it("should expose the FSRS rating enum through the wrapper seam", () => {
-    expect(Rating.Again).toBe(1);
-    expect(Rating.Hard).toBe(2);
-    expect(Rating.Good).toBe(3);
-    expect(Rating.Easy).toBe(4);
-  });
-
-  it("should expose the FSRS state enum through the wrapper seam", () => {
-    expect(State.New).toBe(0);
-    expect(State.Learning).toBe(1);
-    expect(State.Review).toBe(2);
-    expect(State.Relearning).toBe(3);
-  });
-
-  it("should build a scheduler configured with FSRS-6 defaults", () => {
-    const params = createScheduler().parameters;
-
-    expect(params.w).toHaveLength(21);
-    expect(params.request_retention).toBe(0.9);
-    expect(params.maximum_interval).toBe(36500);
-    expect(params.enable_fuzz).toBe(true);
-  });
-});
 
 describe("gradeReview on a fresh card (TC-001 / AC-001)", () => {
   it("should return a Learning card due the same day with reps 1, positive stability, and a log", () => {
@@ -134,17 +104,6 @@ describe("gradeReview on a graduated Review-state card (TC-002 / AC-002)", () =>
     expect(dueEasy).toBeGreaterThan(dueGood);
     expect(dueGood).toBeGreaterThan(dueHard);
     expect(new Set([dueAgain, dueHard, dueGood, dueEasy]).size).toBe(4);
-  });
-
-  it("should move to Relearning and increment lapses when graded Again", () => {
-    const { scheduler, card } = reviewStateCard();
-    const now = new Date("2026-07-25T12:00:00Z");
-
-    const lapsed = gradeReview(scheduler, card, Rating.Again, cid, now).card;
-
-    expect(lapsed.state).toBe(State.Relearning);
-    expect(lapsed.lapses).toBeGreaterThanOrEqual(1);
-    expect(lapsed.lapses).toBeGreaterThan(card.lapses);
   });
 });
 

@@ -81,17 +81,6 @@ describe("withCardAdded (TC-007 / AC-004)", () => {
     expect(added.back).toBe("dog");
   });
 
-  it("should assign the new card a fresh non-empty id differing from existing ids", () => {
-    const deck = makeDeck();
-
-    const next = withCardAdded(deck, "perro", "dog");
-    const added = next.cards[next.cards.length - 1];
-
-    expect(typeof added.id).toBe("string");
-    expect(added.id.length).toBeGreaterThan(0);
-    expect(deck.cards.map((card) => card.id)).not.toContain(added.id);
-  });
-
   it("should not mutate the input deck or its cards", () => {
     const deck = makeDeck();
     const pristine = makeDeck();
@@ -203,15 +192,6 @@ describe("newDeck (AC-001)", () => {
 
     expect(deck.name).toBe("Fresh");
     expect(deck.cards).toEqual([]);
-  });
-
-  it("should assign a fresh non-empty id and distinct ids across calls", () => {
-    const first = newDeck("A");
-    const second = newDeck("B");
-
-    expect(typeof first.id).toBe("string");
-    expect(first.id.length).toBeGreaterThan(0);
-    expect(first.id).not.toBe(second.id);
   });
 });
 

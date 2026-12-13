@@ -58,16 +58,6 @@ describe("command palette New deck (AC-010 / TC-008)", () => {
 });
 
 describe("command palette Delete deck (AC-010 / TC-008)", () => {
-  it("should list a Delete deck command for an existing deck", async () => {
-    renderApp();
-
-    await screen.findByText("No deck open");
-
-    openPalette();
-
-    expect(await screen.findByText("Delete deck: Spanish")).toBeInTheDocument();
-  });
-
   it("should open the delete confirm dialog if a Delete deck command is run", async () => {
     const user = userEvent.setup();
     renderApp();

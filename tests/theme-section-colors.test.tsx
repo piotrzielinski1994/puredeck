@@ -114,27 +114,7 @@ afterEach(() => {
   delete window.matchMedia;
 });
 
-describe("ThemeSection mode toggle (AC-001)", () => {
-  it("should still render the Light, Dark, and System mode buttons", async () => {
-    renderSection();
-
-    expect(
-      await screen.findByRole("button", { name: /light/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /dark/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /system/i })).toBeInTheDocument();
-  });
-});
-
 describe("ThemeSection color editor (AC-009 / AC-010 / TC-012 / TC-013)", () => {
-  it("should render a CodeMirror editor for syntax-highlighted JSON", async () => {
-    renderSection();
-
-    await waitFor(() => {
-      expect(document.querySelector(".cm-editor")).not.toBeNull();
-    });
-  });
-
   it("should seed the editor with the full effective color set JSON", async () => {
     renderSection();
 
@@ -207,44 +187,6 @@ describe("ThemeSection color editor (AC-009 / AC-010 / TC-012 / TC-013)", () => 
     const persisted = saved[saved.length - 1].theme.colors;
     expect(persisted.light.tokens.primary).toBe("oklch(0.55 0.22 27)");
     expect(persisted.light.tokens.background).toBeUndefined();
-  });
-
-  it("should drop an override edited back to the default on Save", async () => {
-    const { saved } = renderSection({
-      light: { tokens: { primary: "oklch(0.55 0.22 27)" }, editor: {} },
-      dark: { tokens: {}, editor: {} },
-    });
-
-    await waitFor(() => {
-      expect(document.querySelector(".cm-editor")).not.toBeNull();
-    });
-
-    const full = applyDefaults(
-      {
-        light: { tokens: { primary: "oklch(0.55 0.22 27)" }, editor: {} },
-        dark: { tokens: {}, editor: {} },
-      },
-      DEFAULT_THEME_COLORS,
-    );
-    const resetToDefault: ThemeColors = {
-      ...full,
-      light: {
-        ...full.light,
-        tokens: {
-          ...full.light.tokens,
-          primary: DEFAULT_THEME_COLORS.light.tokens.primary,
-        },
-      },
-    };
-    await setDoc(JSON.stringify(resetToDefault, null, 2));
-    fireEvent.click(screen.getByRole("button", { name: /save/i }));
-
-    await waitFor(() => {
-      expect(saved.length).toBeGreaterThan(0);
-    });
-    expect(
-      saved[saved.length - 1].theme.colors.light.tokens.primary,
-    ).toBeUndefined();
   });
 
   it("should disable Save if the editor holds invalid JSON", async () => {

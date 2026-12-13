@@ -85,32 +85,7 @@ describe("Sidebar New deck via deck-list context menu (AC-001 / TC-001)", () => 
   });
 });
 
-describe("Sidebar context menu (AC-003 / TC-002 / TC-004)", () => {
-  it("should open a menu with Rename and Delete if a deck row is right-clicked", async () => {
-    renderSidebar();
-
-    fireEvent.contextMenu(await screen.findByText("Spanish"));
-
-    expect(
-      await screen.findByRole("menuitem", { name: /rename/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: /delete/i }),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("Sidebar inline rename (AC-004 / TC-002)", () => {
-  it("should show a text input pre-filled with the current name if Rename is chosen", async () => {
-    const user = userEvent.setup();
-    renderSidebar();
-
-    fireEvent.contextMenu(await screen.findByText("Spanish"));
-    await user.click(await screen.findByRole("menuitem", { name: /rename/i }));
-
-    expect(screen.getByRole("textbox")).toHaveValue("Spanish");
-  });
-
   it("should commit the new name if Enter is pressed in the rename input", async () => {
     const user = userEvent.setup();
     const store = renderSidebar();

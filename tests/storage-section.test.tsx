@@ -97,7 +97,7 @@ describe("StorageSection path label (AC-002 / TC-001)", () => {
 });
 
 describe("StorageSection choose folder (AC-003 / TC-002)", () => {
-  it("should open a single-select directory picker when Choose folder is clicked", async () => {
+  it("should save the picked absolute path so the label updates in place", async () => {
     const user = userEvent.setup();
     mocks.open.mockResolvedValue(PICKED_PATH);
     renderStorage();
@@ -110,17 +110,6 @@ describe("StorageSection choose folder (AC-003 / TC-002)", () => {
       directory: true,
       multiple: false,
     });
-  });
-
-  it("should save the picked absolute path so the label updates in place", async () => {
-    const user = userEvent.setup();
-    mocks.open.mockResolvedValue(PICKED_PATH);
-    renderStorage();
-
-    await user.click(
-      await screen.findByRole("button", { name: /choose folder/i }),
-    );
-
     expect(await screen.findByText(PICKED_PATH)).toBeInTheDocument();
     expect(resetButton()).toBeInTheDocument();
   });

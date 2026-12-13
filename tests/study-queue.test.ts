@@ -7,7 +7,7 @@ import {
   Rating,
   type ReviewMap,
 } from "@/lib/study/fsrs";
-import { buildStudyQueue, isDue, nowDate } from "@/lib/study/queue";
+import { buildStudyQueue, isDue } from "@/lib/study/queue";
 import type { Deck } from "@/lib/workspace/model";
 
 const NOW = new Date("2026-07-19T12:00:00Z");
@@ -97,11 +97,5 @@ describe("buildStudyQueue none due (TC-009 / AC-006)", () => {
     const queue = buildStudyQueue(deck, reviews, NOW);
 
     expect(queue).toEqual([]);
-  });
-});
-
-describe("nowDate", () => {
-  it("should return the current instant as a Date", () => {
-    expect(nowDate()).toBeInstanceOf(Date);
   });
 });

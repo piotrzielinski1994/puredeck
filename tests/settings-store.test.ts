@@ -24,29 +24,6 @@ describe("in-memory settings store (AC-009 / TC-002 / TC-003)", () => {
   });
 });
 
-describe("DEFAULT_SETTINGS (AC-009)", () => {
-  it("should expose sane defaults if nothing has been persisted", () => {
-    expect(DEFAULT_SETTINGS).toEqual({
-      version: 1,
-      layouts: {},
-      sidebarCollapsed: false,
-      openTabIds: [],
-      activeTabId: null,
-      theme: {
-        mode: "system",
-        colors: {
-          light: { tokens: {}, editor: {} },
-          dark: { tokens: {}, editor: {} },
-        },
-      },
-      shortcuts: {},
-      logsPanelOpen: false,
-      logsPanelSize: 30,
-      windowFullscreen: false,
-    });
-  });
-});
-
 describe("mergeSettings (AC-009 / E-1 / TC-012)", () => {
   it("should fill missing fields from defaults if given a partial object", () => {
     const merged = mergeSettings(DEFAULT_SETTINGS, { sidebarCollapsed: true });

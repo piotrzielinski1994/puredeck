@@ -1,7 +1,7 @@
 import type { Card, Deck } from "@/lib/workspace/model";
 
-export const COLLECTION_FORMAT = "puredeck-collection";
-export const COLLECTION_VERSION = 1;
+const COLLECTION_FORMAT = "puredeck-collection";
+const COLLECTION_VERSION = 1;
 
 export type CollectionParseResult =
   | { ok: true; decks: Deck[] }

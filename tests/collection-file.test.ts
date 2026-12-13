@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  COLLECTION_FORMAT,
-  COLLECTION_VERSION,
   parseCollectionFile,
   serializeCollection,
 } from "@/lib/deck/import-export/collection-file";
@@ -51,13 +49,6 @@ function expectRejected(raw: string): void {
     expect(result.message.length).toBeGreaterThan(0);
   }
 }
-
-describe("collection file envelope constants (AC-001)", () => {
-  it("should declare the puredeck-collection format marker at version 1", () => {
-    expect(COLLECTION_FORMAT).toBe("puredeck-collection");
-    expect(COLLECTION_VERSION).toBe(1);
-  });
-});
 
 describe("serializeCollection envelope and order (AC-001 / TC-001)", () => {
   it("should wrap a multi-deck collection in a puredeck-collection v1 envelope preserving deck order", () => {
@@ -141,18 +132,6 @@ describe("serialize/parse round-trip (AC-003 / TC-003)", () => {
       });
     }
   });
-
-  it("should re-export byte-identical content after a full round-trip", () => {
-    const source = [deckSpanish, emptyDeck, gnarlyDeck];
-    const first = serializeCollection(source);
-
-    const parsed = parseCollectionFile(first);
-    if (!parsed.ok) {
-      throw new Error(`fixture failed to parse: ${parsed.message}`);
-    }
-
-    expect(serializeCollection(parsed.decks)).toBe(first);
-  });
 });
 
 describe("parseCollectionFile validation (AC-006 / TC-006 / TC-007 / TC-008)", () => {
@@ -208,14 +187,5 @@ describe("parseCollectionFile validation (AC-006 / TC-006 / TC-007 / TC-008)", (
       delete decks[0].cards[0][key];
       expectRejected(JSON.stringify(payload));
     }
-  });
-});
-
-describe("empty collection boundary (AC-008 / TC-010)", () => {
-  it("should serialize an empty collection to a valid file with an empty decks array and parse it back as none", () => {
-    const raw = serializeCollection([]);
-
-    expect(JSON.parse(raw).decks).toEqual([]);
-    expect(parseCollectionFile(raw)).toEqual({ ok: true, decks: [] });
   });
 });

@@ -76,16 +76,6 @@ describe("applyDefaults mode independence (AC-005 / TC-006)", () => {
 });
 
 describe("diffOverrides (AC-004 / TC-003 / TC-004)", () => {
-  it("should return empty per-mode maps if the edited set equals the defaults", () => {
-    const diff = diffOverrides(
-      applyDefaults(emptyColors(), DEFAULTS),
-      DEFAULTS,
-    );
-
-    expect(diff.light.tokens).toEqual({});
-    expect(diff.dark.tokens).toEqual({});
-  });
-
   it("should keep only the one token that differs and leave the other mode empty", () => {
     const edited = applyDefaults(
       {

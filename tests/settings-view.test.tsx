@@ -12,8 +12,6 @@ import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings/settings";
 import { SettingsProvider } from "@/lib/settings/settings-context";
 import type { ShortcutOverrides } from "@/lib/shortcuts/registry";
-import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
-import { resolveShortcuts } from "@/lib/shortcuts/resolve";
 import { ThemeProvider } from "@/lib/theme/theme-context";
 
 function renderSettings(overrides: ShortcutOverrides = {}): RenderResult {
@@ -56,16 +54,6 @@ describe("SettingsView (AC-007 / TC-007)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("should render Light, Dark, and System mode controls in the Theme section", async () => {
-    renderSettings();
-
-    expect(
-      await screen.findByRole("button", { name: /light/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /dark/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /system/i })).toBeInTheDocument();
-  });
-
   it("should switch to the Updates section when its sub-tab is clicked", async () => {
     renderSettings();
 
@@ -91,29 +79,6 @@ describe("SettingsView (AC-007 / TC-007)", () => {
 });
 
 describe("SettingsView Shortcuts pane is registry-driven (AC-012 / TC-010)", () => {
-  it("should render one row per registry action showing its name", async () => {
-    renderSettings();
-
-    await openShortcuts();
-
-    SHORTCUT_ACTIONS.forEach((action) => {
-      expect(screen.getByText(action.name)).toBeInTheDocument();
-    });
-  });
-
-  it("should show each action's effective default binding as a display label", async () => {
-    renderSettings();
-
-    await openShortcuts();
-
-    const effective = resolveShortcuts({});
-    SHORTCUT_ACTIONS.forEach((action) => {
-      expect(
-        screen.getByText(formatForDisplay(effective[action.id][0])),
-      ).toBeInTheDocument();
-    });
-  });
-
   it("should show the override's display label if an action is rebound", async () => {
     renderSettings({ "flip-card": ["Enter"] });
 

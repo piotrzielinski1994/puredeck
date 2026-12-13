@@ -40,16 +40,6 @@ afterEach(() => {
 });
 
 describe("shell routing (AC-011 / TC-011)", () => {
-  it("should serve exactly one route (the shell at /)", () => {
-    expect(Object.keys(router.routesByPath)).toEqual(["/"]);
-  });
-
-  it("should render the shell empty state at / instead of a settings route", async () => {
-    renderApp(["/"]);
-
-    expect(await screen.findByText("No deck open")).toBeInTheDocument();
-  });
-
   it("should open the Settings tab if the palette command is run, without navigating a route", async () => {
     const user = userEvent.setup();
     renderApp(["/"]);

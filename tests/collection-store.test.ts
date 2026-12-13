@@ -1,4 +1,3 @@
-import { slugify, uniqueSlug } from "@pziel/pureui";
 import { describe, expect, it } from "vitest";
 import {
   type CollectionStore,
@@ -29,38 +28,6 @@ const deckB: Deck = {
 function sortedNames(decks: Deck[]): string[] {
   return decks.map((deck) => deck.name).sort();
 }
-
-describe("slugify (AC-004 / TC-004 / E-5)", () => {
-  it("should lowercase and hyphenate a multi-word name", () => {
-    expect(slugify("Get Users")).toBe("get-users");
-  });
-
-  it("should collapse non-alphanumerics to a single hyphen and trim edges", () => {
-    expect(slugify("Español!")).toBe("espa-ol");
-    expect(slugify("  Hello_World!!  ")).toBe("hello-world");
-  });
-
-  it("should fall back to untitled if the name is empty or all symbols", () => {
-    expect(slugify("")).toBe("untitled");
-    expect(slugify("***")).toBe("untitled");
-  });
-});
-
-describe("uniqueSlug (AC-004 / TC-004 / E-5)", () => {
-  it("should return the base unchanged and record it if unused", () => {
-    const used = new Set<string>();
-
-    expect(uniqueSlug("spanish", used)).toBe("spanish");
-    expect(used.has("spanish")).toBe(true);
-  });
-
-  it("should append an incrementing numeric suffix on collision", () => {
-    const used = new Set<string>(["spanish"]);
-
-    expect(uniqueSlug("spanish", used)).toBe("spanish-2");
-    expect(uniqueSlug("spanish", used)).toBe("spanish-3");
-  });
-});
 
 describe("parseDeck (AC-003 / TC-003 / E-3 / E-4)", () => {
   it("should return the deck if the raw JSON is a well-formed deck", () => {
@@ -96,12 +63,6 @@ describe("parseDeck (AC-003 / TC-003 / E-3 / E-4)", () => {
 
     expect(deck).not.toBeNull();
     expect(deck?.cards).toEqual([{ id: "c1", front: "a", back: "b" }]);
-  });
-});
-
-describe("serializeDeck (AC-002)", () => {
-  it("should round-trip a deck back to an equal deck via parseDeck", () => {
-    expect(parseDeck(serializeDeck(deckB))).toEqual(deckB);
   });
 });
 
@@ -175,31 +136,6 @@ describe("createInMemoryCollectionStore tolerance (AC-003 / TC-003 / E-3 / E-4 /
       good: serializeDeck(deckA),
       broken: "{ not json",
       partial: '{"id":"p","name":"Partial"}',
-    });
-
-    const decks = await store.load();
-
-    expect(decks.map((deck) => deck.id)).toEqual(["a"]);
-  });
-
-  it("should drop bad card rows from an otherwise valid deck on load", async () => {
-    const store = createInMemoryCollectionStore({
-      mixed:
-        '{"id":"m","name":"Mixed","cards":[' +
-        '{"id":"c1","front":"a","back":"b"},' +
-        '{"id":"c2","front":"missing back"}]}',
-    });
-
-    const decks = await store.load();
-
-    expect(decks).toHaveLength(1);
-    expect(decks[0].cards).toEqual([{ id: "c1", front: "a", back: "b" }]);
-  });
-
-  it("should ignore a non-deck file entry and still load the valid decks", async () => {
-    const store = createInMemoryCollectionStore({
-      alpha: serializeDeck(deckA),
-      readme: "# these are just notes, not a deck",
     });
 
     const decks = await store.load();

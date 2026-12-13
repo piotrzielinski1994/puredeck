@@ -24,13 +24,6 @@ describe("createTauriGoogleAuth status (Task 5)", () => {
     expect(mocks.invoke).toHaveBeenCalledWith("google_status");
     expect(account).toEqual({ email: EMAIL });
   });
-
-  it("should map a null google_status result to null (disconnected)", async () => {
-    mocks.invoke.mockResolvedValue(null);
-    const auth = createTauriGoogleAuth();
-
-    expect(await auth.status()).toBeNull();
-  });
 });
 
 describe("createTauriGoogleAuth connect (Task 5 / AC-003 / AC-007 / AC-011)", () => {

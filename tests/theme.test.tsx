@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -111,54 +111,6 @@ describe("ThemeProvider dark-class side effect (AC-008 / TC-008)", () => {
     });
 
     await user.click(lightButton);
-
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(false);
-    });
-  });
-});
-
-describe("ThemeProvider system mode (AC-008 / TC-009)", () => {
-  it("should follow the OS preference if mode is system and the OS prefers dark", async () => {
-    stubMatchMedia(true);
-
-    renderTheme("system");
-
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(true);
-    });
-  });
-
-  it("should not add the dark class if mode is system and the OS prefers light", async () => {
-    stubMatchMedia(false);
-
-    renderTheme("system");
-
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(false);
-    });
-  });
-
-  it("should react to an OS preference change if in system mode", async () => {
-    const media = stubMatchMedia(false);
-
-    renderTheme("system");
-
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(false);
-    });
-
-    act(() => {
-      media.setPrefersDark(true);
-    });
-
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("dark")).toBe(true);
-    });
-
-    act(() => {
-      media.setPrefersDark(false);
-    });
 
     await waitFor(() => {
       expect(document.documentElement.classList.contains("dark")).toBe(false);

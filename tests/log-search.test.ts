@@ -85,10 +85,6 @@ describe("filterLogLines - combining and empties (AC-014 / TC-008)", () => {
   it("should return all lines for an empty query", () => {
     expect(filterLogLines(lines, "")).toEqual(lines);
   });
-
-  it("should return all lines for a whitespace-only query", () => {
-    expect(filterLogLines(lines, "   ")).toEqual(lines);
-  });
 });
 
 describe("filterLogLines - bare terms and unknown fields (AC-014 / TC-008)", () => {

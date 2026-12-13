@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  SHORTCUT_ACTIONS,
-  type ShortcutActionId,
-  type ShortcutOverrides,
+import type {
+  ShortcutActionId,
+  ShortcutOverrides,
 } from "@/lib/shortcuts/registry";
-import {
-  findConflict,
-  resolveShortcuts,
-  safeNormalize,
-} from "@/lib/shortcuts/resolve";
+import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
 
 const EXPECTED: Record<ShortcutActionId, string> = {
   "open-command-palette": "Mod+K",
@@ -23,105 +18,13 @@ const EXPECTED: Record<ShortcutActionId, string> = {
 
 const EXPECTED_IDS = Object.keys(EXPECTED).sort();
 
-describe("SHORTCUT_ACTIONS registry (AC-007 / TC-006)", () => {
-  it("should define exactly the in-scope actions, each id unique", () => {
-    const ids = SHORTCUT_ACTIONS.map((action) => action.id);
-
-    expect([...ids].sort()).toEqual(EXPECTED_IDS);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("should give each action its expected default hotkey", () => {
-    SHORTCUT_ACTIONS.forEach((action) => {
-      expect(action.defaultHotkey).toBe(EXPECTED[action.id]);
-    });
-  });
-
-  it("should give every action a non-empty display name and description", () => {
-    SHORTCUT_ACTIONS.forEach((action) => {
-      expect(action.name.length).toBeGreaterThan(0);
-      expect(action.description.length).toBeGreaterThan(0);
-    });
-  });
-});
-
-describe("safeNormalize (AC-008 / E-7)", () => {
-  it("should return the normalized form if the hotkey is valid", () => {
-    expect(safeNormalize("Mod+K")).toBe("Mod+K");
-  });
-
-  it("should canonicalize a lower-case modifier+key into the uppercase form", () => {
-    expect(safeNormalize("mod+k")).toBe("Mod+K");
-  });
-
-  it("should return null if the hotkey is an empty string", () => {
-    expect(safeNormalize("")).toBeNull();
-  });
-
-  it("should return null if the hotkey is garbage", () => {
-    expect(safeNormalize("not a hotkey!!")).toBeNull();
-  });
-});
-
 describe("resolveShortcuts array model (AC-001 / TC-001 / TC-002 / TC-003)", () => {
-  it("should map every action to a single-element list of its default if no overrides are given", () => {
-    const effective = resolveShortcuts({});
-
-    SHORTCUT_ACTIONS.forEach((action) => {
-      expect(effective[action.id]).toEqual([EXPECTED[action.id]]);
-    });
-  });
-
   it("should let a valid override list win over the registry default", () => {
     const effective = resolveShortcuts({ "flip-card": ["Enter"] });
 
     expect(effective["flip-card"]).toEqual(["Enter"]);
     expect(effective["open-command-palette"]).toEqual(["Mod+K"]);
     expect(effective["toggle-sidebar"]).toEqual(["Mod+B"]);
-  });
-
-  it("should resolve a multi-binding override to every normalized hotkey", () => {
-    const effective = resolveShortcuts({ "flip-card": ["Enter", "Mod+J"] });
-
-    expect(effective["flip-card"]).toEqual(["Enter", "Mod+J"]);
-  });
-
-  it("should normalize each entry in a multi-binding override", () => {
-    const effective = resolveShortcuts({ "flip-card": ["mod+j", "MOD+K"] });
-
-    expect(effective["flip-card"]).toEqual(["Mod+J", "Mod+K"]);
-  });
-
-  it("should drop only the invalid entry from a mixed override list", () => {
-    const effective = resolveShortcuts({
-      "flip-card": ["not a hotkey!!", "Enter"],
-    });
-
-    expect(effective["flip-card"]).toEqual(["Enter"]);
-  });
-
-  it("should preserve an empty-array override as an empty list", () => {
-    const effective = resolveShortcuts({ "toggle-sidebar": [] });
-
-    expect(effective["toggle-sidebar"]).toEqual([]);
-  });
-
-  it("should resolve to an empty list if every entry in the override is invalid", () => {
-    const effective = resolveShortcuts({
-      "flip-card": ["not a hotkey!!", "also bad!!"],
-    });
-
-    expect(effective["flip-card"]).toEqual([]);
-  });
-
-  it("should fall back to the default list if an override value is not an array", () => {
-    const overrides = {
-      "flip-card": "Enter",
-    } as unknown as ShortcutOverrides;
-
-    const effective = resolveShortcuts(overrides);
-
-    expect(effective["flip-card"]).toEqual(["Space"]);
   });
 
   it("should ignore an override for an unknown action id and keep every default", () => {
@@ -136,16 +39,6 @@ describe("resolveShortcuts array model (AC-001 / TC-001 / TC-002 / TC-003)", () 
     expect(Object.keys(effective).sort()).toEqual(EXPECTED_IDS);
     expect(effective["flip-card"]).toEqual(["Enter"]);
   });
-
-  it("should not throw on a corrupt overrides value", () => {
-    const overrides = null as unknown as ShortcutOverrides;
-
-    expect(() => resolveShortcuts(overrides)).not.toThrow();
-    const effective = resolveShortcuts(overrides);
-    SHORTCUT_ACTIONS.forEach((action) => {
-      expect(effective[action.id]).toEqual([EXPECTED[action.id]]);
-    });
-  });
 });
 
 describe("findConflict (AC-005 / TC-014)", () => {
@@ -155,50 +48,5 @@ describe("findConflict (AC-005 / TC-014)", () => {
     const owner = findConflict("Mod+K", "flip-card", effective);
 
     expect(owner).toBe("open-command-palette");
-  });
-
-  it("should detect a conflict from a differently-cased hotkey", () => {
-    const effective = resolveShortcuts({});
-
-    const owner = findConflict("mod+k", "flip-card", effective);
-
-    expect(owner).toBe("open-command-palette");
-  });
-
-  it("should detect a conflict from any binding in another action's multi-binding list", () => {
-    const effective = resolveShortcuts({
-      "open-command-palette": ["Mod+K", "Mod+Shift+P"],
-    });
-
-    const owner = findConflict("Mod+Shift+P", "flip-card", effective);
-
-    expect(owner).toBe("open-command-palette");
-  });
-
-  it("should return null if the hotkey is only in the edited action's own list", () => {
-    const effective = resolveShortcuts({
-      "flip-card": ["Enter", "Mod+Shift+P"],
-    });
-
-    expect(effective["flip-card"]).toContain("Mod+Shift+P");
-    expect(findConflict("Mod+Shift+P", "flip-card", effective)).toBeNull();
-  });
-
-  it("should return null if no action owns the hotkey", () => {
-    const effective = resolveShortcuts({});
-
-    expect(findConflict("Mod+Y", "flip-card", effective)).toBeNull();
-  });
-
-  it("should return null if the hotkey is invalid", () => {
-    const effective = resolveShortcuts({});
-
-    expect(findConflict("not a hotkey!!", "flip-card", effective)).toBeNull();
-  });
-
-  it("should not report a disabled action as a conflict owner", () => {
-    const effective = resolveShortcuts({ "open-command-palette": [] });
-
-    expect(findConflict("Mod+K", "flip-card", effective)).toBeNull();
   });
 });

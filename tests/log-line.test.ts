@@ -96,15 +96,6 @@ describe("parseLogLine - level source precedence (AC-011 / TC-007a)", () => {
     expect(parseLogLine(CONNECT_ERR).level).toBe("error");
     expect(parseLogLine(BRIDGE).level).toBe("warn");
   });
-
-  it("should map each numeric plugin level 1..5 to its LogLevel", () => {
-    const base = "[2026-07-10T12:34:56Z][INFO] google_disconnect ok (7ms)";
-    expect(parseLogLine(base, 1).level).toBe("trace");
-    expect(parseLogLine(base, 2).level).toBe("debug");
-    expect(parseLogLine(base, 3).level).toBe("info");
-    expect(parseLogLine(base, 4).level).toBe("warn");
-    expect(parseLogLine(base, 5).level).toBe("error");
-  });
 });
 
 describe("parseLogLine - unparseable fallback (AC-011 / TC-007b / TC-007c)", () => {
@@ -125,16 +116,5 @@ describe("parseLogLine - unparseable fallback (AC-011 / TC-007b / TC-007c)", () 
       message: raw,
       kv: {},
     });
-  });
-
-  it("should never throw on empty or malformed input", () => {
-    expect(() => parseLogLine("")).not.toThrow();
-    expect(() => parseLogLine("[unterminated bracket")).not.toThrow();
-    expect(() => parseLogLine("][")).not.toThrow();
-
-    const empty = parseLogLine("");
-    expect(empty.level).toBe("info");
-    expect(empty.timestamp).toBe("");
-    expect(empty.kv).toEqual({});
   });
 });

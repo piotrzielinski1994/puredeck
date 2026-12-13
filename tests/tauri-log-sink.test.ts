@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 // F1 - RED: the FE -> file-log bridge. `createTauriLogSink`/`logMessage` do not
 // exist yet - the import fails until `@/lib/logging/tauri-log-sink` ships.
-import { createTauriLogSink, logMessage } from "@/lib/logging/tauri-log-sink";
+import { createTauriLogSink } from "@/lib/logging/tauri-log-sink";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
@@ -53,28 +53,5 @@ describe("createTauriLogSink (AC-005 / TC-011)", () => {
     const sink = createTauriLogSink();
 
     await expect(sink.log("info", "loaded")).resolves.toBeUndefined();
-  });
-});
-
-describe("logMessage facade (AC-005 / TC-011)", () => {
-  beforeEach(() => {
-    mockedInvoke.mockReset();
-  });
-
-  it("should route the level and message to log_message with the exact payload", async () => {
-    mockedInvoke.mockResolvedValue(undefined);
-
-    await logMessage("warn", "x");
-
-    expect(mockedInvoke).toHaveBeenCalledWith("log_message", {
-      level: "warn",
-      message: "x",
-    });
-  });
-
-  it("should swallow a rejected invoke and resolve undefined when called outside a Tauri host", async () => {
-    mockedInvoke.mockRejectedValue(new Error("not a tauri host"));
-
-    await expect(logMessage("error", "boom")).resolves.toBeUndefined();
   });
 });

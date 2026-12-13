@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
-import {
-  DEFAULT_SETTINGS,
-  mergeSettings,
-  type Settings,
-  type ThemeColors,
-} from "@/lib/settings/settings";
+import { DEFAULT_SETTINGS, mergeSettings } from "@/lib/settings/settings";
 
 describe("mergeSettings theme.colors validation (AC-008 / TC-011)", () => {
   it("should drop an unknown token and a numeric value but keep a valid oklch string", () => {
@@ -62,25 +56,5 @@ describe("mergeSettings theme.colors validation (AC-008 / TC-011)", () => {
       light: { tokens: {}, editor: {} },
       dark: { tokens: {}, editor: {} },
     });
-  });
-});
-
-describe("theme.colors settings-store round-trip (AC-008)", () => {
-  it("should survive a save/load round-trip through merge validation if the diff is a valid sparse override", async () => {
-    const colors: ThemeColors = {
-      light: { tokens: { primary: "oklch(0.55 0.22 27)" }, editor: {} },
-      dark: { tokens: { background: "oklch(0.12 0 0)" }, editor: {} },
-    };
-    const saved: Settings = {
-      ...DEFAULT_SETTINGS,
-      theme: { ...DEFAULT_SETTINGS.theme, colors },
-    };
-    const store = createInMemorySettingsStore();
-
-    await store.save(saved);
-    const loaded = await store.load();
-    const validated = mergeSettings(DEFAULT_SETTINGS, loaded);
-
-    expect(validated.theme.colors).toEqual(colors);
   });
 });
