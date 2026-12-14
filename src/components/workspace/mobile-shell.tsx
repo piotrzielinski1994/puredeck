@@ -56,7 +56,7 @@ export function MobileShell() {
       <DialogPrimitive.Root open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-          <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85%] flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-lg outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left">
+          <DialogPrimitive.Content className="fixed top-[env(safe-area-inset-top)] bottom-[env(safe-area-inset-bottom)] left-0 z-50 flex w-72 max-w-[85%] flex-col bg-background pl-[env(safe-area-inset-left)] shadow-lg outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left">
             <DialogPrimitive.Title className="sr-only">
               Decks
             </DialogPrimitive.Title>

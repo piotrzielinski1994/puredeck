@@ -200,3 +200,19 @@ describe("MobileShell touch targets (AC-005 / TC-009)", () => {
     );
   });
 });
+
+describe("MobileShell drawer safe area", () => {
+  it("should start the drawer background below the status bar and end it above the navigation bar", async () => {
+    const user = userEvent.setup();
+    renderMobile();
+
+    await user.click(await screen.findByRole("button", { name: /menu/i }));
+    const drawer = await screen.findByRole("dialog");
+
+    expect(drawer).toHaveClass(
+      "top-[env(safe-area-inset-top)]",
+      "bottom-[env(safe-area-inset-bottom)]",
+    );
+    expect(drawer).not.toHaveClass("inset-y-0");
+  });
+});
