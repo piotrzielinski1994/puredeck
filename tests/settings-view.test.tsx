@@ -90,3 +90,33 @@ describe("SettingsView Shortcuts pane is registry-driven (AC-012 / TC-010)", () 
     ).not.toBeInTheDocument();
   });
 });
+
+describe("SettingsView Study sub-tab (F1 TC-014 / AC-010)", () => {
+  it("should list the sub-tabs as Theme, Study, Shortcuts, Storage, Updates and show Cards per session with 10 if Study is opened", async () => {
+    renderSettings();
+
+    await screen.findByRole("tab", { name: "Theme" });
+    expect(
+      screen.getAllByRole("tab").map((tab) => tab.textContent?.trim()),
+    ).toEqual(["Theme", "Study", "Shortcuts", "Storage", "Updates"]);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Study" }));
+
+    expect(screen.getByLabelText("Cards per session")).toHaveValue("10");
+  });
+});
+
+describe("SettingsView tab row on a phone (F1 TC-018 / AC-013)", () => {
+  it("should scroll the tab row horizontally and keep every tab at full width if the row overflows", async () => {
+    renderSettings();
+
+    const tablist = await screen.findByRole("tablist", {
+      name: /settings sections/i,
+    });
+
+    expect(tablist.className).toMatch(/\boverflow-x-(auto|scroll)\b/);
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab).toHaveClass("shrink-0");
+    }
+  });
+});

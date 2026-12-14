@@ -7,13 +7,14 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { StorageSection } from "@/components/settings/storage-section";
+import { StudySection } from "@/components/settings/study-section";
 import { ThemeSection } from "@/components/settings/theme-section";
 import { useSettings } from "@/lib/settings/settings-context";
 import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
 import { updateToastSink } from "@/lib/updater/update-toast-sink";
 
-type Section = "theme" | "shortcuts" | "storage" | "updates";
+type Section = "theme" | "study" | "shortcuts" | "storage" | "updates";
 
 function ShortcutSettings() {
   const {
@@ -65,7 +66,7 @@ function SubTab({
       aria-selected={isActive}
       onClick={onClick}
       className={cn(
-        "flex items-center border-r px-3.5 text-sm text-muted-foreground hover:bg-accent",
+        "flex shrink-0 items-center whitespace-nowrap border-r px-3.5 text-sm text-muted-foreground hover:bg-accent",
         isActive &&
           "bg-accent text-foreground shadow-[inset_0_-1px_0_0_var(--primary)]",
       )}
@@ -97,13 +98,19 @@ export function SettingsView() {
       <div
         role="tablist"
         aria-label="Settings sections"
-        className="flex h-10 shrink-0 items-stretch border-b bg-muted/30"
+        className="flex h-10 shrink-0 items-stretch overflow-x-auto border-b bg-muted/30"
       >
         <SubTab
           isActive={section === "theme"}
           onClick={() => setSection("theme")}
         >
           Theme
+        </SubTab>
+        <SubTab
+          isActive={section === "study"}
+          onClick={() => setSection("study")}
+        >
+          Study
         </SubTab>
         <SubTab
           isActive={section === "shortcuts"}
@@ -126,6 +133,7 @@ export function SettingsView() {
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         {section === "theme" && <ThemeSection />}
+        {section === "study" && <StudySection />}
         {section === "shortcuts" && <ShortcutSettings />}
         {section === "storage" && <StorageSection />}
         {section === "updates" && <UpdatesSettings />}

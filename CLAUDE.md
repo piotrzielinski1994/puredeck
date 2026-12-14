@@ -54,7 +54,8 @@ when touching persistence:
 
 - `settings.json` - panel layout, sidebar-collapsed, window fullscreen (restored on launch), open tabs, theme mode + per-mode color
   overrides (sparse: only tokens differing from the built-in default; customized in Settings >
-  Theme), the optional `collectionPath` (custom deck folder; unset = default app-data
+  Theme), `sessionSize` (cards per study session, 1 to 999, default 10; Settings > Study; a
+  session that ends with cards still due offers Next session), the optional `collectionPath` (custom deck folder; unset = default app-data
   `collections/`), and the optional `googleAccount` (`{ email }`; the display cache for a connected
   Google Drive account - the OAuth refresh token is never stored here, only in the OS keychain).
 - `keymap.json` - `actionId -> hotkey[]` overrides; an action can hold several bindings, an empty

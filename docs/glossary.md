@@ -91,9 +91,13 @@ A [[Card]] in the same [[Deck]] whose front and back, after NFC normalization, t
 _Avoid_: reverse card, reversed card, inverse, twin, duplicate (a duplicate has the same direction).
 
 ### Study session
-One mount of the study view for a [[Deck]]: the queue of [[Due]] cards built at mount, ending when the view unmounts (tab switch or close) or the queue empties.
+The queue of at most [[Session size]] [[Due]] cards of a [[Deck]], built when the study view mounts or when Next session is pressed, ending when the queue empties or the view unmounts (tab switch or close). A [[Mirror]] of a card graded in the open study view stays out until the view is opened again.
 _Avoid_: lesson, round, review session (alone).
 
 ### Narrow viewport
 A viewport narrower than 768 px, the `useIsMobile` breakpoint (`(max-width: 767px)`) and the Tailwind `md` boundary; the width class that gets the touch-first single-column layouts. Width-based, never a platform check.
 _Avoid_: Android, mobile, phone (as layout conditions).
+
+### Session size
+The `sessionSize` setting: how many cards one [[Study session]] takes, a whole number from 1 to 999, default 10.
+_Avoid_: daily limit, batch size, cards per day.
