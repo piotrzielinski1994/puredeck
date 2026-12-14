@@ -1,5 +1,6 @@
 import {
   cn,
+  createHandleUpdateToastSink,
   ShortcutsSection,
   UpdatesSection,
   useUpdater,
@@ -11,7 +12,6 @@ import { useToast } from "@/components/ui/toast";
 import { useSettings } from "@/lib/settings/settings-context";
 import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
-import { createPuredeckUpdateToastSink } from "@/lib/updater/update-toast-sink";
 
 type Section = "theme" | "shortcuts" | "storage" | "updates";
 
@@ -78,7 +78,7 @@ function SubTab({
 function UpdatesSettings() {
   const { controller, getVersion } = useUpdater();
   const { show } = useToast();
-  const [sink] = useState(() => createPuredeckUpdateToastSink(show));
+  const [sink] = useState(() => createHandleUpdateToastSink(show));
 
   return (
     <UpdatesSection

@@ -1,15 +1,14 @@
 import {
+  createDeltaUpdateController,
   createNoopUpdateController,
+  type DeltaUpdateDeps,
   type UpdateController,
+  type UpdateProgress,
 } from "@pziel/pureui";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { relaunch } from "@tauri-apps/plugin-process";
-import {
-  createDeltaUpdateController,
-  type DeltaUpdateDeps,
-  type UpdateProgress,
-} from "@/lib/updater/delta-controller";
+import { log } from "@/lib/logging/log";
 
 const MOBILE_PLATFORM = /android|ios/;
 
@@ -32,5 +31,6 @@ export function createUpdateControllerForEnv(
       listen<UpdateProgress>("update-progress", (event) =>
         onProgress(event.payload),
       ),
+    log: (level, message) => log[level](`update: ${message}`),
   });
 }

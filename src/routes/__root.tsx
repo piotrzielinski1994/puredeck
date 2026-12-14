@@ -1,6 +1,7 @@
 import {
   CommandPalette,
   createAppVersionGetter,
+  createHandleUpdateToastSink,
   createNoopWindowController,
   UpdateChecker,
   UpdaterProvider,
@@ -30,7 +31,6 @@ import { createSettingsStore } from "@/lib/settings/store-factory";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { ThemeProvider } from "@/lib/theme/theme-context";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
-import { createPuredeckUpdateToastSink } from "@/lib/updater/update-toast-sink";
 import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
 import { createWindowController } from "@/lib/window/window-controller";
 import {
@@ -114,16 +114,13 @@ function createWindowControllerForEnv() {
   return isTauri() ? createWindowController() : createNoopWindowController();
 }
 
-// Bridges the injected controller into the ToastProvider's `show`, so the
-// startup checker drives puredeck's own toast presentation (the sink is the
-// app-owned half of the DI seam; pureui owns the flow).
 function UpdateCheckerBridge({
   controller,
 }: {
   controller: ReturnType<typeof createUpdateControllerForEnv>;
 }) {
   const { show } = useToast();
-  const [sink] = useState(() => createPuredeckUpdateToastSink(show));
+  const [sink] = useState(() => createHandleUpdateToastSink(show));
   return <UpdateChecker controller={controller} sink={sink} />;
 }
 
