@@ -2,6 +2,8 @@ import type {
   AppTokenName,
   EditorTokenName,
   SettingsStore as GenericSettingsStore,
+  PanelLayout,
+  ThemeMode,
 } from "@pziel/pureui";
 
 import {
@@ -13,11 +15,12 @@ import { safeNormalize } from "@/lib/shortcuts/resolve";
 
 export type PanelGroupKey = "workspace";
 
-export type PanelLayout = Record<string, number>;
-
-export type ThemeMode = "light" | "dark" | "system";
-
-export type { AppTokenName, EditorTokenName } from "@pziel/pureui";
+export type {
+  AppTokenName,
+  EditorTokenName,
+  PanelLayout,
+  ThemeMode,
+} from "@pziel/pureui";
 
 export type ThemeColorOverrides = {
   tokens: Partial<Record<AppTokenName, string>>;
