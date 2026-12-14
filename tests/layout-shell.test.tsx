@@ -195,6 +195,7 @@ describe("workspace shell stale active tab (E-8)", () => {
       logsPanelOpen: false,
       logsPanelSize: 30,
       windowFullscreen: false,
+      sessionSize: 10,
     });
     renderShell(store);
 

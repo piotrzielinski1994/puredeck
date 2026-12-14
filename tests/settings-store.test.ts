@@ -79,3 +79,25 @@ describe("mergeSettings (AC-009 / E-1 / TC-012)", () => {
     expect(merged.sidebarCollapsed).toBe(false);
   });
 });
+
+describe("mergeSettings sessionSize (F1 TC-013 / AC-009)", () => {
+  it.each([
+    { label: "missing", blob: {} },
+    { label: "0", blob: { sessionSize: 0 } },
+    { label: "1000", blob: { sessionSize: 1000 } },
+    { label: "2.5", blob: { sessionSize: 2.5 } },
+    { label: 'the string "10"', blob: { sessionSize: "10" } },
+    { label: "null", blob: { sessionSize: null } },
+  ])("should use 10 if the persisted sessionSize is $label", ({ blob }) => {
+    expect(mergeSettings(DEFAULT_SETTINGS, blob).sessionSize).toBe(10);
+  });
+
+  it.each([1, 25, 999])(
+    "should keep the persisted sessionSize %i if it is an integer from 1 to 999",
+    (size) => {
+      expect(
+        mergeSettings(DEFAULT_SETTINGS, { sessionSize: size }).sessionSize,
+      ).toBe(size);
+    },
+  );
+});

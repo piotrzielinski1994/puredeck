@@ -65,11 +65,15 @@ export type Settings = {
   logsPanelOpen: boolean;
   logsPanelSize: number;
   windowFullscreen: boolean;
+  sessionSize: number;
   collectionPath?: string;
   googleAccount?: { email: string };
 };
 
 export type SettingsStore = GenericSettingsStore<Settings>;
+
+export const DEFAULT_SESSION_SIZE = 10;
+export const MAX_SESSION_SIZE = 999;
 
 export const DEFAULT_SETTINGS: Settings = {
   version: 1,
@@ -82,7 +86,25 @@ export const DEFAULT_SETTINGS: Settings = {
   logsPanelOpen: false,
   logsPanelSize: 30,
   windowFullscreen: false,
+  sessionSize: DEFAULT_SESSION_SIZE,
 };
+
+function isSessionSize(value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    (value as number) >= 1 &&
+    (value as number) <= MAX_SESSION_SIZE
+  );
+}
+
+export function parseSessionSize(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^\d{1,3}$/.test(trimmed)) {
+    return null;
+  }
+  const size = Number(trimmed);
+  return isSessionSize(size) ? size : null;
+}
 
 const THEME_MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 
@@ -276,6 +298,9 @@ export function mergeSettings(base: Settings, persisted: unknown): Settings {
       typeof persisted.windowFullscreen === "boolean"
         ? persisted.windowFullscreen
         : base.windowFullscreen,
+    sessionSize: isSessionSize(persisted.sessionSize)
+      ? persisted.sessionSize
+      : base.sessionSize,
     collectionPath:
       typeof persisted.collectionPath === "string"
         ? persisted.collectionPath

@@ -30,6 +30,7 @@ type SettingsContextValue = {
   saveLogsPanelOpen: (open: boolean) => void;
   saveLogsPanelSize: (size: number) => void;
   saveWindowFullscreen: (fullscreen: boolean) => void;
+  saveSessionSize: (size: number) => void;
   saveCollectionPath: (path: string | undefined) => void;
   saveGoogleAccount: (account: { email: string } | undefined) => void;
   addShortcut: (id: ShortcutActionId, hotkey: string) => void;
@@ -136,6 +137,14 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
     (size: number) => {
       log.debug(`layout: persist logs panel size=${Math.round(size)}`);
       update((base) => ({ ...base, logsPanelSize: size }));
+    },
+    [update],
+  );
+
+  const saveSessionSize = useCallback(
+    (size: number) => {
+      log.info(`settings: session size value=${size}`);
+      update((base) => ({ ...base, sessionSize: size }));
     },
     [update],
   );
@@ -276,6 +285,7 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
       saveLogsPanelOpen,
       saveLogsPanelSize,
       saveWindowFullscreen,
+      saveSessionSize,
       saveCollectionPath,
       saveGoogleAccount,
       addShortcut,
@@ -293,6 +303,7 @@ export function SettingsProvider({ store, children }: SettingsProviderProps) {
     saveLogsPanelOpen,
     saveLogsPanelSize,
     saveWindowFullscreen,
+    saveSessionSize,
     saveCollectionPath,
     saveGoogleAccount,
     addShortcut,
