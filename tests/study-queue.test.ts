@@ -7,7 +7,7 @@ import {
   Rating,
   type ReviewMap,
 } from "@/lib/study/fsrs";
-import { buildStudyQueue, isDue } from "@/lib/study/queue";
+import { buildStudyQueue, isDue, planStudyQueue } from "@/lib/study/queue";
 import type { Deck } from "@/lib/workspace/model";
 
 const NOW = new Date("2026-07-19T12:00:00Z");
@@ -210,5 +210,31 @@ describe("buildStudyQueue only queued cards count (F3 TC-008/TC-009 / AC-005)", 
     ]);
 
     expect(queuedIds(deck)).toEqual(["A", "C"]);
+  });
+});
+
+describe("planStudyQueue skip count (F3)", () => {
+  it("should count each skipped mirror if mirrors are due", () => {
+    const deck = mirrorDeck([
+      ["a", "hi", "cześć"],
+      ["b", "cześć", "hi"],
+      ["c", "dog", "pies"],
+      ["d", "pies", "dog"],
+      ["e", "cat", "kot"],
+    ]);
+
+    const plan = planStudyQueue(deck, {}, NOW);
+
+    expect(plan.cards.map((c) => c.id)).toEqual(["a", "c", "e"]);
+    expect(plan.skipped).toBe(2);
+  });
+
+  it("should count zero skipped if no due card has a queued mirror", () => {
+    const deck = mirrorDeck([
+      ["c1", "hi", "cześć"],
+      ["c2", "cześć", "hello"],
+    ]);
+
+    expect(planStudyQueue(deck, {}, NOW).skipped).toBe(0);
   });
 });
