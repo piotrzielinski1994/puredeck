@@ -93,3 +93,7 @@ _Avoid_: reverse card, reversed card, inverse, twin, duplicate (a duplicate has 
 ### Study session
 One mount of the study view for a [[Deck]]: the queue of [[Due]] cards built at mount, ending when the view unmounts (tab switch or close) or the queue empties.
 _Avoid_: lesson, round, review session (alone).
+
+### Narrow viewport
+A viewport narrower than 768 px, the `useIsMobile` breakpoint (`(max-width: 767px)`) and the Tailwind `md` boundary; the width class that gets the touch-first single-column layouts. Width-based, never a platform check.
+_Avoid_: Android, mobile, phone (as layout conditions).

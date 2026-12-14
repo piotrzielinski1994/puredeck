@@ -1,4 +1,4 @@
-import { useActionHotkeys } from "@pziel/pureui";
+import { cn, useActionHotkeys } from "@pziel/pureui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { log } from "@/lib/logging/log";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
@@ -160,13 +160,16 @@ export function StudyView({
         )}
       </button>
       {isFlipped && (
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="grid w-full max-w-md grid-cols-3 gap-2 md:flex md:w-auto md:max-w-none md:flex-wrap md:justify-center">
           {GRADES.map(([label, value]) => (
             <button
               key={label}
               type="button"
               onClick={() => grade(value)}
-              className="min-h-11 min-w-20 border px-3 py-1.5 text-center text-sm font-medium hover:bg-accent md:min-h-0"
+              className={cn(
+                "min-h-11 min-w-20 border px-3 py-1.5 text-center text-sm font-medium hover:bg-accent md:min-h-0",
+                value === Rating.Again && "order-last col-span-3 md:order-none",
+              )}
             >
               {label}
             </button>
