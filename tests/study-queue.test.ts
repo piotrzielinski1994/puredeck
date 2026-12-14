@@ -251,3 +251,23 @@ describe("buildStudyQueue session cap (F1 TC-002 / AC-001)", () => {
     expect(queue.map((card) => card.id)).toEqual(["c1", "c3"]);
   });
 });
+
+describe("planStudyQueue studied cards (F1 x F3)", () => {
+  it("should leave out a due mirror of a studied card and keep a due studied card", () => {
+    const deck = mirrorDeck([
+      ["c1", "hi", "cześć"],
+      ["c2", "cześć", "hi"],
+      ["c3", "dog", "pies"],
+    ]);
+
+    const plan = planStudyQueue(
+      deck,
+      {},
+      NOW,
+      Number.POSITIVE_INFINITY,
+      new Set(["c1", "c3"]),
+    );
+
+    expect(plan.cards.map((c) => c.id)).toEqual(["c1", "c3"]);
+  });
+});
