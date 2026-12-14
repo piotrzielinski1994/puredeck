@@ -43,6 +43,7 @@ puredeck must be usable on mobile - **especially Android** - not just desktop. T
 - Line shape: `<area>: <verb> key=value ...`. Identify things by id (`deck=<id>`, `card=<id>`, `tab=<id>`). Area prefixes: `tabs:`, `deck:`, `card:`, `study:`, `transfer:`, `layout:`, `palette:`, `settings:`, `shortcuts:`, `google:`, `update:`, `app:`.
 - A persist-backed action logs after the write settles (`logOutcome`), so a failed write emits only the `error` line.
 - Every `#[tauri::command]` (except `log_message`) logs its success and each failure branch with `log::` macros. `debug` reaches the file only for `puredeck_lib` (frontend lines arrive through `log_message`, so they count); other crates stay at `info`.
+- Logging setup (per-launch `puredeck-<YYYYMMDDHHMMSS>.log`, targets, levels) lives in the shared `pure-logging` crate (pureui repo, tag `pure-logging-v0.1.0`, a git dependency like `pure-delta-update`); `src-tauri/src/logging.rs` keeps only the `LogConfig` const and the thin `init` / `log_message` wrappers.
 - High-frequency input (panel drag, Logs search keystrokes, theme editor keystrokes, tab drag-move) logs nothing per event; only the committed result logs.
 - Never log card front/back text, OAuth codes, access tokens or refresh tokens. A deck name appears only in the `deck: create` and `deck: rename` lines.
 
