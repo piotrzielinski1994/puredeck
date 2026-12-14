@@ -1,3 +1,4 @@
+import type { LogStream } from "@pziel/pureui";
 import { Toaster } from "@pziel/pureui";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -10,7 +11,6 @@ import {
   useWorkspace,
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
-import type { LogStream } from "@/lib/logging/log-stream";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { DEFAULT_SETTINGS } from "@/lib/settings/settings";
 import { SettingsProvider, useSettings } from "@/lib/settings/settings-context";
@@ -344,7 +344,7 @@ describe("Logs search typing (AC-011 / TC-016)", () => {
       name: "Search logs",
     });
     await user.type(search, "jane@examp");
-    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear logs" }));
     await settle();
 
     expect(capture.areaLines()).toEqual([

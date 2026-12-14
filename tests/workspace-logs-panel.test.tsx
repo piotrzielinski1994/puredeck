@@ -331,9 +331,11 @@ describe("Logs panel render + count + toggle (AC-012 / TC-014)", () => {
     const items = within(panelRegion()).getAllByRole("listitem");
     expect(items[0].textContent).toContain("google_connect ok");
     expect(items.at(-1)?.textContent).toContain("deck failed to save");
-    expect(within(panelRegion()).getByRole("list").className).toMatch(
-      /overflow/,
-    );
+    expect(
+      within(panelRegion())
+        .getByRole("list")
+        .closest('[data-slot="scroll-area-viewport"]'),
+    ).not.toBeNull();
 
     await user.click(toggle);
     await waitFor(() => {
@@ -403,7 +405,7 @@ describe("Logs panel persistence (AC-012 / TC-016)", () => {
 });
 
 describe("Logs panel level coloring (AC-013 / TC-017)", () => {
-  it("should render an error line red and a success line not red, with dimmed kv keys and foreground values", async () => {
+  it("should render a red uppercase error badge, no whole-line tint, orange kv keys and foreground values if error and info lines arrive", async () => {
     const user = userEvent.setup();
     renderHarness(
       <>
@@ -422,12 +424,17 @@ describe("Logs panel level coloring (AC-013 / TC-017)", () => {
       item.textContent?.includes("email=jane@example.com"),
     );
 
-    expect(hasClass(errorItem, "text-destructive")).toBe(true);
-    expect(hasClass(okItem, "text-destructive")).toBe(false);
-    expect(okItem).toBeDefined();
+    expect(within(errorItem as HTMLElement).getByText(/^error$/i)).toHaveClass(
+      "uppercase",
+      "text-red-600",
+    );
+    expect(hasClass(errorItem, "text-destructive")).toBe(false);
+    expect(within(okItem as HTMLElement).getByText(/^info$/i)).toHaveClass(
+      "text-blue-600",
+    );
 
     const kvKey = within(okItem as HTMLElement).getByText("email=");
-    expect(kvKey.className).toContain("text-muted-foreground");
+    expect(kvKey.className).toContain("text-orange-600");
     const valueSpan = kvKey.nextElementSibling;
     expect(valueSpan?.textContent).toBe("jane@example.com");
     expect(valueSpan?.className ?? "").toContain("text-foreground");
@@ -572,7 +579,9 @@ describe("Logs panel mobile touch access (AC-017 / TC-020)", () => {
 
     await user.type(search, "level:error");
     await user.clear(search);
-    expect(within(panel).getByRole("list")).toBeInTheDocument();
+    expect(
+      within(panel).getByText("No application logs yet this session."),
+    ).toBeInTheDocument();
 
     await user.click(await screen.findByRole("button", { name: "seed logs" }));
     const clear = within(panel).getByRole("button", { name: /clear/i });
