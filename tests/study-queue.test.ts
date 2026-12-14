@@ -99,3 +99,116 @@ describe("buildStudyQueue none due (TC-009 / AC-006)", () => {
     expect(queue).toEqual([]);
   });
 });
+
+function mirrorDeck(cards: [string, string, string][]): Deck {
+  return {
+    id: "d1",
+    name: "Mirrors",
+    cards: cards.map(([id, front, back]) => ({ id, front, back })),
+  };
+}
+
+function queuedIds(deck: Deck, reviews: ReviewMap = {}): string[] {
+  return buildStudyQueue(deck, reviews, NOW).map((card) => card.id);
+}
+
+describe("buildStudyQueue mirror match rule (F3 TC-001/TC-002 / AC-001/AC-004)", () => {
+  it("should keep only the first card if a due card and its mirror are both due", () => {
+    const deck = mirrorDeck([
+      ["c1", "hi", "cześć"],
+      ["c2", "cześć", "hi"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1"]);
+  });
+
+  it("should treat cards as mirrors if they differ only in case and surrounding whitespace", () => {
+    const deck = mirrorDeck([
+      ["c1", "Hi ", "Cześć"],
+      ["c2", "cześć", " HI"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1"]);
+  });
+
+  it("should treat cards as mirrors if one side is in NFD form and the other in NFC form", () => {
+    const nfd = "cze\u015b\u0107".normalize("NFD");
+    expect(nfd).not.toBe("cze\u015b\u0107");
+    const deck = mirrorDeck([
+      ["c1", "Hi ", "Cześć"],
+      ["c2", nfd, " HI"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1"]);
+  });
+});
+
+describe("buildStudyQueue self-mirror (F3 TC-003/TC-004 / AC-001/AC-002)", () => {
+  it("should queue a lone card whose front equals its back if it is due", () => {
+    const deck = mirrorDeck([
+      ["c1", "OK", "ok"],
+      ["c2", "hi", "cześć"],
+      ["c3", "cześć", "hi"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1", "c2"]);
+  });
+
+  it("should keep only the first of two self-mirror cards if both are due", () => {
+    const deck = mirrorDeck([
+      ["c1", "OK", "ok"],
+      ["c2", "ok", "OK"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1"]);
+  });
+});
+
+describe("buildStudyQueue near miss (F3 TC-005 / AC-003)", () => {
+  it("should queue both cards if they differ after normalization on one side", () => {
+    const deck = mirrorDeck([
+      ["c1", "hi", "cześć"],
+      ["c2", "cześć", "hello"],
+      ["c3", "hello", "cześć"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1", "c2"]);
+  });
+});
+
+describe("buildStudyQueue deck order wins (F3 TC-006 / AC-004)", () => {
+  it("should keep the earlier card in deck order and skip its later mirror if unrelated cards sit between them", () => {
+    const deck = mirrorDeck([
+      ["c1", "dog", "pies"],
+      ["c2", "cat", "kot"],
+      ["c3", "pies", "dog"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["c1", "c2"]);
+  });
+});
+
+describe("buildStudyQueue only queued cards count (F3 TC-008/TC-009 / AC-005)", () => {
+  it("should queue a due card if its mirror is not due", () => {
+    const deck = mirrorDeck([
+      ["c1", "hi", "cześć"],
+      ["c2", "cześć", "hi"],
+      ["c3", "hi", "cześć"],
+    ]);
+    const reviews: ReviewMap = {
+      c1: fsrsCardDueAt(new Date("2026-07-20T12:00:00Z")),
+    };
+
+    expect(queuedIds(deck, reviews)).toEqual(["c2"]);
+  });
+
+  it("should compare a card only with queued cards and not with skipped ones", () => {
+    const deck = mirrorDeck([
+      ["A", "hi", "cześć"],
+      ["B", "cześć", "hi"],
+      ["C", "hi", "cześć"],
+    ]);
+
+    expect(queuedIds(deck)).toEqual(["A", "C"]);
+  });
+});
