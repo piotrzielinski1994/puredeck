@@ -470,6 +470,23 @@ describe("Logs panel search interaction (AC-014 / TC-018)", () => {
 
     expect(lineTexts()).toHaveLength(LINES.length);
   });
+
+  it("should match the email kv field if the query is email:jane", async () => {
+    const user = userEvent.setup();
+    renderHarness(
+      <>
+        <LogsPanel />
+        <Seeder />
+      </>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "seed logs" }));
+    await user.type(getSearchInput(), "email:jane");
+
+    const filtered = lineTexts();
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0]).toContain("email=jane@example.com");
+  });
 });
 
 describe("Logs panel empty, no-match and Clear (AC-015 / TC-019)", () => {

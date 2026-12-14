@@ -1,13 +1,17 @@
-import { cn, useIsMobile } from "@pziel/pureui";
-import { Trash2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useLogLines } from "@/components/workspace/workspace-context";
-import type { LogLevel, LogLine } from "@/lib/workspace/log-line";
 import {
+  cn,
   filterLogLines,
   type HighlightSegment,
   highlightLogSearch,
-} from "@/lib/workspace/log-search";
+  type LogLevel,
+  type LogLine,
+  useIsMobile,
+} from "@pziel/pureui";
+import { Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLogLines } from "@/components/workspace/workspace-context";
+
+const LOG_KV_FIELDS = ["email"] as const;
 
 const LEVEL_LINE_CLASS: Record<LogLevel, string> = {
   error: "text-destructive",
@@ -103,7 +107,7 @@ export function LogsPanel() {
   const isMobile = useIsMobile();
   const [logSearch, setLogSearch] = useState("");
   const filteredLogs = useMemo(
-    () => filterLogLines(logLines, logSearch),
+    () => filterLogLines(logLines, logSearch, { kvFields: LOG_KV_FIELDS }),
     [logLines, logSearch],
   );
   const listRef = useRef<HTMLUListElement>(null);

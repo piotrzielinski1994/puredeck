@@ -1,3 +1,4 @@
+import { type LogLine, parseLogLine } from "@pziel/pureui";
 import {
   createContext,
   type ReactNode,
@@ -35,7 +36,6 @@ import {
   withDeckUpserted,
   withFreshIds,
 } from "@/lib/workspace/deck-ops";
-import { type LogLine, parseLogLine } from "@/lib/workspace/log-line";
 import {
   type Deck,
   isStudyTabId,
