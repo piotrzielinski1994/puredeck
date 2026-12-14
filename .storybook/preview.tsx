@@ -1,8 +1,11 @@
-import { createNoopUpdateController, UpdaterProvider } from "@pziel/pureui";
+import {
+  createNoopUpdateController,
+  Toaster,
+  UpdaterProvider,
+} from "@pziel/pureui";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { AppProviders } from "@/app/providers";
-import { ToastProvider } from "@/components/ui/toast";
 import { PaletteProvider } from "@/lib/palette/palette-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import {
@@ -30,14 +33,13 @@ function StoryProviders({
       <SettingsProvider store={store}>
         <ThemeProvider>
           <PaletteProvider>
-            <ToastProvider>
-              <UpdaterProvider
-                controller={updateController}
-                getVersion={getVersion}
-              >
-                {children}
-              </UpdaterProvider>
-            </ToastProvider>
+            <UpdaterProvider
+              controller={updateController}
+              getVersion={getVersion}
+            >
+              {children}
+              <Toaster />
+            </UpdaterProvider>
           </PaletteProvider>
         </ThemeProvider>
       </SettingsProvider>
