@@ -1,6 +1,5 @@
 import {
   cn,
-  createSonnerUpdateToastSink,
   ShortcutsSection,
   UpdatesSection,
   useUpdater,
@@ -12,6 +11,7 @@ import { ThemeSection } from "@/components/settings/theme-section";
 import { useSettings } from "@/lib/settings/settings-context";
 import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
+import { updateToastSink } from "@/lib/updater/update-toast-sink";
 
 type Section = "theme" | "shortcuts" | "storage" | "updates";
 
@@ -74,8 +74,6 @@ function SubTab({
     </button>
   );
 }
-
-const updateToastSink = createSonnerUpdateToastSink(toast);
 
 function UpdatesSettings() {
   const { controller, getVersion } = useUpdater();

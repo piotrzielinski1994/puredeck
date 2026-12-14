@@ -4,7 +4,6 @@ import {
   createNoopLogStream,
   createNoopWindowController,
   createPluginLogStream,
-  createSonnerUpdateToastSink,
   Toaster,
   UpdateChecker,
   UpdaterProvider,
@@ -19,7 +18,6 @@ import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { attachLogger } from "@tauri-apps/plugin-log";
 import { useState } from "react";
-import { toast } from "sonner";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
 import {
   useWorkspace,
@@ -35,6 +33,7 @@ import { createSettingsStore } from "@/lib/settings/store-factory";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { ThemeProvider } from "@/lib/theme/theme-context";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
+import { updateToastSink } from "@/lib/updater/update-toast-sink";
 import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
 import { createWindowController } from "@/lib/window/window-controller";
 import { createInMemoryCollectionStore } from "@/lib/workspace/in-memory-collection";
@@ -112,8 +111,6 @@ const getAppVersion = createAppVersionGetter({ isTauri, getVersion });
 function createWindowControllerForEnv() {
   return isTauri() ? createWindowController() : createNoopWindowController();
 }
-
-const updateToastSink = createSonnerUpdateToastSink(toast);
 
 function WindowFullscreenSettingsSync({
   controller,
