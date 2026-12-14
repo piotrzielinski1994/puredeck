@@ -1,60 +1,12 @@
-pub fn launch_log_name(
-    year: i32,
-    month: u32,
-    day: u32,
-    hour: u32,
-    minute: u32,
-    second: u32,
-) -> String {
-    format!("puredeck-{year:04}{month:02}{day:02}{hour:02}{minute:02}{second:02}")
-}
-
-pub fn current_launch_log_name() -> String {
-    use chrono::{Datelike, Local, Timelike};
-    let now = Local::now();
-    launch_log_name(
-        now.year(),
-        now.month(),
-        now.day(),
-        now.hour(),
-        now.minute(),
-        now.second(),
-    )
-}
+const LOGGING: pure_logging::LogConfig = pure_logging::LogConfig::new("puredeck", module_path!());
 
 pub fn init<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
-    use tauri_plugin_log::{Target, TargetKind};
-
-    let log_name = current_launch_log_name();
-    let plugin = tauri_plugin_log::Builder::new()
-        .targets([
-            Target::new(TargetKind::Stdout),
-            Target::new(TargetKind::LogDir {
-                file_name: Some(log_name.clone()),
-            }),
-            Target::new(TargetKind::Webview),
-        ])
-        .level(log::LevelFilter::Info)
-        .level_for("puredeck_lib", log::LevelFilter::Debug)
-        .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepAll)
-        .max_file_size(50_000_000)
-        .build();
-
-    if app.plugin(plugin).is_err() {
-        eprintln!("puredeck: file logging disabled (log dir unwritable)");
-        return;
-    }
-    log::info!("puredeck starting (log file {log_name}.log)");
+    pure_logging::init(app, &LOGGING);
 }
 
 #[tauri::command]
 pub fn log_message(level: String, message: String) {
-    match level.as_str() {
-        "error" => log::error!("{message}"),
-        "warn" => log::warn!("{message}"),
-        "debug" => log::debug!("{message}"),
-        _ => log::info!("{message}"),
-    }
+    pure_logging::log_message(&LOGGING, &level, &message);
 }
 
 pub fn format_google_connect_ok(email: &str, ms: u128) -> String {

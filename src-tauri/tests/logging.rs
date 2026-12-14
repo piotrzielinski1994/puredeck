@@ -9,44 +9,6 @@ use std::sync::Mutex;
 use std::sync::Once;
 
 // ---------------------------------------------------------------------------
-// AC-001 / TC-001 / TC-002 / TC-003 - launch_log_name (pure, decomposed clock)
-// ---------------------------------------------------------------------------
-
-#[test]
-fn launch_log_name_formats_decomposed_components_into_puredeck_stem() {
-    assert_eq!(
-        puredeck_lib::logging::launch_log_name(2026, 6, 25, 22, 38, 47),
-        "puredeck-20260625223847"
-    );
-}
-
-#[test]
-fn launch_log_name_zero_pads_single_digit_components() {
-    assert_eq!(
-        puredeck_lib::logging::launch_log_name(2026, 1, 2, 3, 4, 5),
-        "puredeck-20260102030405"
-    );
-}
-
-#[test]
-fn launch_log_name_stem_is_exactly_14_ascii_digits() {
-    let name = puredeck_lib::logging::launch_log_name(2026, 12, 31, 23, 59, 59);
-    let stem = name.strip_prefix("puredeck-").unwrap();
-    assert_eq!(stem.len(), 14);
-    assert!(stem.chars().all(|c| c.is_ascii_digit()));
-}
-
-// AC-002 - the per-launch file name comes from the same pure stem; only the
-// clock source differs, so the shape (puredeck- + 14 digits) is stable.
-#[test]
-fn current_launch_log_name_matches_the_puredeck_timestamp_shape() {
-    let name = puredeck_lib::logging::current_launch_log_name();
-    let stem = name.strip_prefix("puredeck-").unwrap();
-    assert_eq!(stem.len(), 14);
-    assert!(stem.chars().all(|c| c.is_ascii_digit()));
-}
-
-// ---------------------------------------------------------------------------
 // AC-006 / TC-004 - pure key=value formatters, no clock, no I/O
 // ---------------------------------------------------------------------------
 
