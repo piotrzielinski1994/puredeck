@@ -9,6 +9,10 @@ import {
   UpdateChecker,
   UpdaterProvider,
   useActionHotkeys,
+  useWindowController,
+  type WindowController,
+  WindowControllerProvider,
+  WindowFullscreenSync,
 } from "@pziel/pureui";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { getVersion } from "@tauri-apps/api/app";
@@ -33,11 +37,6 @@ import { ThemeProvider } from "@/lib/theme/theme-context";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
 import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
 import { createWindowController } from "@/lib/window/window-controller";
-import {
-  useWindowController,
-  WindowControllerProvider,
-} from "@/lib/window/window-controller-context";
-import { WindowFullscreenSync } from "@/lib/window/window-fullscreen-sync";
 import { createInMemoryCollectionStore } from "@/lib/workspace/in-memory-collection";
 
 function ShellPalette() {
@@ -116,6 +115,21 @@ function createWindowControllerForEnv() {
 
 const updateToastSink = createSonnerUpdateToastSink(toast);
 
+function WindowFullscreenSettingsSync({
+  controller,
+}: {
+  controller: WindowController;
+}) {
+  const { settings, saveWindowFullscreen } = useSettings();
+  return (
+    <WindowFullscreenSync
+      controller={controller}
+      saved={settings.windowFullscreen}
+      onSave={saveWindowFullscreen}
+    />
+  );
+}
+
 function RootLayout() {
   const [store] = useState(() =>
     isDevBrowser()
@@ -133,7 +147,7 @@ function RootLayout() {
 
   return (
     <SettingsProvider store={store}>
-      <WindowFullscreenSync controller={windowController} />
+      <WindowFullscreenSettingsSync controller={windowController} />
       <WindowControllerProvider controller={windowController}>
         <ThemeProvider>
           <PaletteProvider>
