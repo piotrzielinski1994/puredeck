@@ -26,23 +26,33 @@ export function planStudyQueue(
   deck: Deck,
   reviews: ReviewMap,
   now: Date,
+  limit: number = Number.POSITIVE_INFINITY,
+  studiedIds: ReadonlySet<string> = new Set(),
 ): StudyQueue {
   const due = deck.cards.filter((card) => isDue(reviews[card.id], now));
-  const queued = new Set<string>();
+  const queued = new Set<string>(
+    deck.cards
+      .filter((card) => studiedIds.has(card.id))
+      .map((card) => directionKey(card.front, card.back)),
+  );
   const cards = due.filter((card) => {
-    if (queued.has(directionKey(card.back, card.front))) {
+    if (
+      !studiedIds.has(card.id) &&
+      queued.has(directionKey(card.back, card.front))
+    ) {
       return false;
     }
     queued.add(directionKey(card.front, card.back));
     return true;
   });
-  return { cards, skipped: due.length - cards.length };
+  return { cards: cards.slice(0, limit), skipped: due.length - cards.length };
 }
 
 export function buildStudyQueue(
   deck: Deck,
   reviews: ReviewMap,
   now: Date,
+  limit?: number,
 ): Card[] {
-  return planStudyQueue(deck, reviews, now).cards;
+  return planStudyQueue(deck, reviews, now, limit).cards;
 }

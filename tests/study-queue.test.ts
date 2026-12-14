@@ -238,3 +238,16 @@ describe("planStudyQueue skip count (F3)", () => {
     expect(planStudyQueue(deck, {}, NOW).skipped).toBe(0);
   });
 });
+
+describe("buildStudyQueue session cap (F1 TC-002 / AC-001)", () => {
+  it("should return only the first 2 due cards in deck order if the limit is 2 and one card is not due", () => {
+    const deck = makeDeck();
+    const reviews: ReviewMap = {
+      c2: fsrsCardDueAt(FUTURE_SAME_DAY),
+    };
+
+    const queue = buildStudyQueue(deck, reviews, NOW, 2);
+
+    expect(queue.map((card) => card.id)).toEqual(["c1", "c3"]);
+  });
+});
