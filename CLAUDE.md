@@ -69,7 +69,7 @@ when touching persistence:
 - `review-state.json` - per-card SRS scheduling state (FSRS-6: stability, difficulty, due, state,
   reps, lapses), keyed by card id, kept separate from deck content. Study grades
   (Again/Hard/Good/Easy) reschedule the card via the `ts-fsrs` library; the study session shows
-  only due cards.
+  only due cards, one card per mirror pair.
 - `review-log.json` - append-only review history (one entry per grade), the training input for a
   future FSRS optimizer / stats.
 

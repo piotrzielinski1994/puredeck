@@ -85,3 +85,11 @@ _Avoid_: cache, old bundle, base file.
 ### Full download
 The pre-F3 update path: the updater plugin downloads the whole [[Updater artifact]]; every delta miss falls back to it.
 _Avoid_: normal update, regular download, fallback (alone).
+
+### Mirror
+A [[Card]] in the same [[Deck]] whose front and back, after NFC normalization, trimming and lower-casing, equal another card's back and front. A mirror is a separate card with its own [[Review state]]; the model has no reverse link.
+_Avoid_: reverse card, reversed card, inverse, twin, duplicate (a duplicate has the same direction).
+
+### Study session
+One mount of the study view for a [[Deck]]: the queue of [[Due]] cards built at mount, ending when the view unmounts (tab switch or close) or the queue empties.
+_Avoid_: lesson, round, review session (alone).

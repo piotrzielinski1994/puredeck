@@ -1,13 +1,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StudyView } from "@/components/workspace/study-view";
 import {
   type Card as FsrsCard,
   type Grade,
   newCard,
   Rating,
+  type ReviewMap,
 } from "@/lib/study/fsrs";
+import { buildStudyQueue } from "@/lib/study/queue";
 import type { Deck } from "@/lib/workspace/model";
+import { captureLog } from "./helpers/capture-log";
 
 const NOW = new Date("2026-07-19T12:00:00Z");
 const SAME_DAY_DUE = new Date("2026-07-19T12:06:00Z");
@@ -323,5 +326,146 @@ describe("StudyView no summary without work (F5 TC-006/TC-007 / AC-004/AC-005)",
     expect(screen.getByText(/no cards to study/i)).toBeInTheDocument();
     expect(bodyText()).not.toMatch(/reviewed\s*\d/i);
     expect(screen.queryByText(/accuracy/i)).not.toBeInTheDocument();
+  });
+});
+
+const mirrors: Deck = {
+  id: "d1",
+  name: "Mirrors",
+  cards: [
+    { id: "c1", front: "hi", back: "cześć" },
+    { id: "c2", front: "cześć", back: "hi" },
+  ],
+};
+
+const flipButton = () => screen.getByRole("button", { name: /flip card/i });
+
+describe("StudyView mirror skip on Again requeue (F3 TC-007 / AC-004)", () => {
+  it("should show the kept card again and never its mirror if the kept card is graded Again", () => {
+    const onGrade = vi
+      .fn<(cardId: string, grade: Grade) => FsrsCard>()
+      .mockReturnValueOnce(fsrsCardDueAt(SAME_DAY_DUE))
+      .mockReturnValue(fsrsCardDueAt(NEXT_DAY_DUE));
+    render(
+      <StudyView deck={mirrors} reviews={{}} onGrade={onGrade} now={NOW} />,
+    );
+
+    expect(flipButton().textContent).toBe("hi");
+    fireEvent.click(flipButton());
+    fireEvent.click(screen.getByRole("button", { name: /again/i }));
+
+    expect(flipButton().textContent).toBe("hi");
+    fireEvent.click(flipButton());
+    fireEvent.click(screen.getByRole("button", { name: /easy/i }));
+
+    expect(screen.getByText(/all caught up/i)).toBeInTheDocument();
+    expect(onGrade.mock.calls.map(([cardId]) => cardId)).toEqual(["c1", "c1"]);
+  });
+});
+
+describe("StudyView skipped mirror stays due (F3 TC-010 / AC-006)", () => {
+  it("should grade only the kept card and queue the skipped mirror if the queue is rebuilt with the returned reviews", () => {
+    const reviews: ReviewMap = {};
+    const onGrade = vi.fn((cardId: string, _grade: Grade) => {
+      const next = fsrsCardDueAt(NEXT_DAY_DUE);
+      reviews[cardId] = next;
+      return next;
+    });
+    render(
+      <StudyView deck={mirrors} reviews={{}} onGrade={onGrade} now={NOW} />,
+    );
+
+    fireEvent.click(flipButton());
+    fireEvent.click(screen.getByRole("button", { name: /good/i }));
+
+    expect(screen.getByText(/all caught up/i)).toBeInTheDocument();
+    expect(onGrade.mock.calls.map(([cardId]) => cardId)).toEqual(["c1"]);
+    expect(
+      buildStudyQueue(mirrors, reviews, NOW).map((card) => card.id),
+    ).toEqual(["c2"]);
+  });
+});
+
+describe("StudyView counts queued cards only (F3 TC-012 / AC-008)", () => {
+  it("should show 2 left and a tally of 2 reviewed if one of three due cards is a skipped mirror", () => {
+    const deck3: Deck = {
+      id: "d1",
+      name: "Mirrors",
+      cards: [...mirrors.cards, { id: "c3", front: "dog", back: "pies" }],
+    };
+    render(
+      <StudyView deck={deck3} reviews={{}} onGrade={dropOnGrade} now={NOW} />,
+    );
+
+    expect(bodyText()).toMatch(/\b2 left/);
+
+    fireEvent.click(flipButton());
+    fireEvent.click(screen.getByRole("button", { name: /easy/i }));
+    fireEvent.click(flipButton());
+    fireEvent.click(screen.getByRole("button", { name: /easy/i }));
+
+    expect(screen.getByText(/all caught up/i)).toBeInTheDocument();
+    expect(screen.getByText("You reviewed 2 cards today.")).toBeInTheDocument();
+  });
+});
+
+describe("StudyView mirrors skipped log line (F3 TC-014/TC-015 / AC-009)", () => {
+  let capture: ReturnType<typeof captureLog>;
+
+  beforeEach(() => {
+    capture = captureLog();
+  });
+
+  afterEach(() => {
+    capture.restore();
+  });
+
+  it("should emit exactly one debug line with the deck id and skip count and no card text if a mirror is skipped", () => {
+    const secret: Deck = {
+      id: "d1",
+      name: "Secrets",
+      cards: [
+        { id: "c1", front: "secret-front", back: "secret-back" },
+        { id: "c2", front: "secret-back", back: "secret-front" },
+      ],
+    };
+    render(
+      <StudyView deck={secret} reviews={{}} onGrade={dropOnGrade} now={NOW} />,
+    );
+
+    expect(capture.withPrefix("study: mirrors skipped")).toEqual([
+      { level: "debug", message: "study: mirrors skipped deck=d1 skipped=1" },
+    ]);
+    for (const line of capture.lines()) {
+      expect(line.message).not.toContain("secret-front");
+      expect(line.message).not.toContain("secret-back");
+    }
+  });
+
+  it("should emit no mirrors skipped line for a build that skips nothing if an earlier build skipped a mirror", () => {
+    const nearMiss: Deck = {
+      id: "d2",
+      name: "Near miss",
+      cards: [
+        { id: "c1", front: "hi", back: "cześć" },
+        { id: "c2", front: "cześć", back: "hello" },
+      ],
+    };
+    render(
+      <StudyView deck={mirrors} reviews={{}} onGrade={dropOnGrade} now={NOW} />,
+    );
+    cleanup();
+    render(
+      <StudyView
+        deck={nearMiss}
+        reviews={{}}
+        onGrade={dropOnGrade}
+        now={NOW}
+      />,
+    );
+
+    expect(
+      capture.withPrefix("study: mirrors skipped").map((line) => line.message),
+    ).toEqual(["study: mirrors skipped deck=d1 skipped=1"]);
   });
 });

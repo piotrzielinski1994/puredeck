@@ -8,7 +8,7 @@ import {
   Rating,
   type ReviewMap,
 } from "@/lib/study/fsrs";
-import { buildStudyQueue, nowDate } from "@/lib/study/queue";
+import { buildStudyQueue, nowDate, planStudyQueue } from "@/lib/study/queue";
 import type { Card, Deck } from "@/lib/workspace/model";
 
 const GRADES = [
@@ -56,7 +56,13 @@ export function StudyView({
     if (hasGraded.current) {
       return;
     }
-    setQueue(buildStudyQueue(deck, reviews, now));
+    const plan = planStudyQueue(deck, reviews, now);
+    if (plan.skipped > 0) {
+      log.debug(
+        `study: mirrors skipped deck=${deck.id} skipped=${plan.skipped}`,
+      );
+    }
+    setQueue(plan.cards);
   }, [deck, reviews, now]);
 
   const card = queue[0];
