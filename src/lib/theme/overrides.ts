@@ -1,10 +1,10 @@
+import { APP_TOKENS, EDITOR_TOKENS } from "@pziel/pureui";
 import type {
   AppTokenName,
   EditorTokenName,
   ThemeColorOverrides,
   ThemeColors,
 } from "@/lib/settings/settings";
-import { APP_TOKENS, EDITOR_TOKENS } from "@/lib/theme/theme-defaults";
 
 const APP_TOKEN_SET = new Set<string>(APP_TOKENS);
 const EDITOR_TOKEN_SET = new Set<string>(EDITOR_TOKENS);

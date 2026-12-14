@@ -1,6 +1,6 @@
 import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
-import { Button, cn } from "@pziel/pureui";
+import { Button, cn, DEFAULT_THEME_COLORS } from "@pziel/pureui";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useMemo, useState } from "react";
 import { log } from "@/lib/logging/log";
@@ -16,7 +16,6 @@ import {
 } from "@/lib/theme/editor-theme";
 import { applyDefaults, diffOverrides } from "@/lib/theme/overrides";
 import { useTheme } from "@/lib/theme/theme-context";
-import { DEFAULT_THEME_COLORS } from "@/lib/theme/theme-defaults";
 
 const MODES: { id: ThemeMode; label: string }[] = [
   { id: "light", label: "Light" },

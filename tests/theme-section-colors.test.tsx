@@ -1,4 +1,5 @@
 import { EditorView, runScopeHandlers } from "@codemirror/view";
+import { DEFAULT_THEME_COLORS } from "@pziel/pureui";
 import {
   act,
   cleanup,
@@ -18,7 +19,6 @@ import {
 import { SettingsProvider } from "@/lib/settings/settings-context";
 import { applyDefaults } from "@/lib/theme/overrides";
 import { ThemeProvider } from "@/lib/theme/theme-context";
-import { DEFAULT_THEME_COLORS } from "@/lib/theme/theme-defaults";
 
 function stubMatchMedia(matches = false) {
   window.matchMedia = ((query: string) => {

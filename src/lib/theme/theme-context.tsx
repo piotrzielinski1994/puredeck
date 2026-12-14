@@ -1,5 +1,6 @@
 import {
   ThemeProvider as BaseThemeProvider,
+  DEFAULT_THEME_COLORS,
   type ThemeContextValue,
   useTheme as useBaseTheme,
   useThemeOptional as useBaseThemeOptional,
@@ -9,7 +10,6 @@ import type { ThemeColors } from "@/lib/settings/settings";
 import { useSettings } from "@/lib/settings/settings-context";
 import { applyThemeVars } from "@/lib/theme/apply-vars";
 import { applyDefaults } from "@/lib/theme/overrides";
-import { DEFAULT_THEME_COLORS } from "@/lib/theme/theme-defaults";
 
 const computeEffectiveColors = (colors: ThemeColors): ThemeColors =>
   applyDefaults(colors, DEFAULT_THEME_COLORS);
