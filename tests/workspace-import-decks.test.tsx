@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import {
   cleanup,
   render,
@@ -8,7 +9,6 @@ import {
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import {
   useWorkspace,
   WorkspaceProvider,
@@ -81,7 +81,7 @@ function renderImport(store: CollectionStore, incoming: Deck[]) {
     activeTabId: null,
   });
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider store={settingsStore}>
         <WorkspaceProvider
           store={store}
@@ -91,7 +91,8 @@ function renderImport(store: CollectionStore, incoming: Deck[]) {
           <ImportProbe incoming={incoming} />
         </WorkspaceProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
   return store;
 }

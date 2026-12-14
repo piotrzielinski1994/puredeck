@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import {
   cleanup,
   render,
@@ -7,7 +8,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
 import {
   useWorkspace,
@@ -57,7 +57,7 @@ function renderDialog() {
     capitals: serializeDeck(deckCapitals),
   });
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider store={createInMemorySettingsStore(DEFAULT_SETTINGS)}>
         <WorkspaceProvider
           store={store}
@@ -69,7 +69,8 @@ function renderDialog() {
           <DeleteDeckDialog />
         </WorkspaceProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
   return store;
 }

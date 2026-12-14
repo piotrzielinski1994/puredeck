@@ -1,8 +1,9 @@
 import {
   CommandPalette,
   createAppVersionGetter,
-  createHandleUpdateToastSink,
   createNoopWindowController,
+  createSonnerUpdateToastSink,
+  Toaster,
   UpdateChecker,
   UpdaterProvider,
   useActionHotkeys,
@@ -11,7 +12,7 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { useState } from "react";
-import { ToastProvider, useToast } from "@/components/ui/toast";
+import { toast } from "sonner";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
 import {
   useWorkspace,
@@ -114,15 +115,7 @@ function createWindowControllerForEnv() {
   return isTauri() ? createWindowController() : createNoopWindowController();
 }
 
-function UpdateCheckerBridge({
-  controller,
-}: {
-  controller: ReturnType<typeof createUpdateControllerForEnv>;
-}) {
-  const { show } = useToast();
-  const [sink] = useState(() => createHandleUpdateToastSink(show));
-  return <UpdateChecker controller={controller} sink={sink} />;
-}
+const updateToastSink = createSonnerUpdateToastSink(toast);
 
 function RootLayout() {
   const [store] = useState(() =>
@@ -145,24 +138,23 @@ function RootLayout() {
       <WindowControllerProvider controller={windowController}>
         <ThemeProvider>
           <PaletteProvider>
-            <ToastProvider>
-              <UpdaterProvider
+            <UpdaterProvider
+              controller={updateController}
+              getVersion={getAppVersion}
+            >
+              <WorkspaceProvider logStream={logStream} store={collectionStore}>
+                <div className="relative h-screen pt-[env(safe-area-inset-top)] before:absolute before:inset-x-0 before:top-0 before:h-[env(safe-area-inset-top)] before:bg-muted/30 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+                  <Outlet />
+                </div>
+                <ShellPalette />
+                <DeleteDeckDialog />
+              </WorkspaceProvider>
+              <UpdateChecker
                 controller={updateController}
-                getVersion={getAppVersion}
-              >
-                <WorkspaceProvider
-                  logStream={logStream}
-                  store={collectionStore}
-                >
-                  <div className="relative h-screen pt-[env(safe-area-inset-top)] before:absolute before:inset-x-0 before:top-0 before:h-[env(safe-area-inset-top)] before:bg-muted/30 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
-                    <Outlet />
-                  </div>
-                  <ShellPalette />
-                  <DeleteDeckDialog />
-                </WorkspaceProvider>
-                <UpdateCheckerBridge controller={updateController} />
-              </UpdaterProvider>
-            </ToastProvider>
+                sink={updateToastSink}
+              />
+            </UpdaterProvider>
+            <Toaster />
           </PaletteProvider>
         </ThemeProvider>
       </WindowControllerProvider>

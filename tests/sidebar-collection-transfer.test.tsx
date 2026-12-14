@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import {
   cleanup,
   render,
@@ -7,7 +8,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import { Sidebar } from "@/components/workspace/sidebar";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -59,7 +59,7 @@ function renderSidebarWithStore(files: Record<string, string>) {
   });
   const store = createInMemoryCollectionStore(files);
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider store={settingsStore}>
         <WorkspaceProvider
           store={store}
@@ -69,12 +69,16 @@ function renderSidebarWithStore(files: Record<string, string>) {
           <Sidebar />
         </WorkspaceProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
   return { store, files };
 }
 
-const statusRegion = () => screen.getByRole("status");
+const statusRegion = () =>
+  document.querySelector<HTMLElement>(
+    'section[aria-label^="Notifications"]',
+  ) as HTMLElement;
 const exportButton = () =>
   screen.getByRole("button", { name: "Export collection..." });
 const importButton = () =>

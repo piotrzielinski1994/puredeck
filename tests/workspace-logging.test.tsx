@@ -1,8 +1,8 @@
+import { Toaster } from "@pziel/pureui";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
 import { LogsPanel } from "@/components/workspace/logs-panel";
 import {
@@ -153,7 +153,7 @@ function renderWorkspace({
   extra?: ReactNode;
 } = {}) {
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider
         store={createInMemorySettingsStore({
           ...DEFAULT_SETTINGS,
@@ -173,7 +173,8 @@ function renderWorkspace({
           </WorkspaceProvider>
         </ThemeProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
 }
 

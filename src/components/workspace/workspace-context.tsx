@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useToast } from "@/components/ui/toast";
+import { toast } from "sonner";
 import { log, logOutcome } from "@/lib/logging/log";
 import { createNoopLogStream, type LogStream } from "@/lib/logging/log-stream";
 import { useSettings } from "@/lib/settings/settings-context";
@@ -123,7 +123,6 @@ export function WorkspaceProvider({
   logStream?: LogStream;
 }) {
   const { settings, saveOpenTabs } = useSettings();
-  const { show } = useToast();
   const collectionStore = useMemo(
     () => store ?? createCollectionStore(settings.collectionPath),
     [store, settings.collectionPath],
@@ -237,9 +236,9 @@ export function WorkspaceProvider({
             `deck: save failed deck=${deck.id}`,
           ];
       void logOutcome(collectionStore.save(deck), ok, fail);
-      show("Saved");
+      toast("Saved");
     },
-    [collectionStore, show],
+    [collectionStore],
   );
 
   const { openTabIds } = settings;
@@ -376,10 +375,10 @@ export function WorkspaceProvider({
         `transfer: import ${ids}`,
         `transfer: import failed ${ids}`,
       );
-      show(`Imported ${imported.length} decks.`);
+      toast(`Imported ${imported.length} decks.`);
       return imported.length;
     },
-    [decks, collectionStore, show],
+    [decks, collectionStore],
   );
 
   const beginRename = useCallback((id: string) => {

@@ -6,7 +6,7 @@ import {
   cn,
 } from "@pziel/pureui";
 import { useEffect, useRef, useState } from "react";
-import { useToast } from "@/components/ui/toast";
+import { toast } from "sonner";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import {
   exportCollection,
@@ -172,7 +172,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     cancelRename,
     requestDeleteDeck,
   } = useWorkspace();
-  const { show } = useToast();
 
   const handleOpen = (deckId: string): void => {
     openDeck(deckId);
@@ -182,11 +181,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const handleExport = async (): Promise<void> => {
     const result = await exportCollection(decks);
     if (result.kind === "done") {
-      show(`Exported ${result.count} decks.`);
+      toast(`Exported ${result.count} decks.`);
       return;
     }
     if (result.kind === "error") {
-      show(result.message);
+      toast.error(result.message);
     }
   };
 
@@ -196,7 +195,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       return;
     }
     if (result.kind === "error") {
-      show(result.message);
+      toast.error(result.message);
       return;
     }
     importDecks(result.decks, result.path);

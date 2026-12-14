@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import {
   cleanup,
   fireEvent,
@@ -7,7 +8,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import { Sidebar } from "@/components/workspace/sidebar";
 import {
   useWorkspace,
@@ -49,7 +49,7 @@ function renderSidebar() {
     spanish: serializeDeck(deckSpanish),
   });
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider store={settingsStore}>
         <WorkspaceProvider
           store={store}
@@ -60,7 +60,8 @@ function renderSidebar() {
           <PendingDeleteProbe />
         </WorkspaceProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
   return store;
 }

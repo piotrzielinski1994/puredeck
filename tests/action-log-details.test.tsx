@@ -1,7 +1,7 @@
+import { Toaster } from "@pziel/pureui";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import { StudyView } from "@/components/workspace/study-view";
 import {
   useWorkspace,
@@ -80,7 +80,7 @@ function Probe() {
 
 function renderWorkspace() {
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider
         store={createInMemorySettingsStore({
           ...DEFAULT_SETTINGS,
@@ -102,7 +102,8 @@ function renderWorkspace() {
           </PaletteProvider>
         </ThemeProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
 }
 

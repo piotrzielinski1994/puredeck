@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
   act,
@@ -8,7 +9,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import { Main } from "@/components/workspace/main";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -34,7 +34,7 @@ function seedTabs(openTabIds: string[], activeTabId: string): Settings {
 
 function renderApp(store: CollectionStore, seed: Settings): void {
   render(
-    <ToastProvider>
+    <>
       <HotkeysProvider>
         <SettingsProvider store={createInMemorySettingsStore(seed)}>
           <ThemeProvider>
@@ -44,7 +44,8 @@ function renderApp(store: CollectionStore, seed: Settings): void {
           </ThemeProvider>
         </SettingsProvider>
       </HotkeysProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
 }
 

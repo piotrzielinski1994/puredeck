@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import {
   cleanup,
   render,
@@ -7,7 +8,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
-import { ToastProvider } from "@/components/ui/toast";
 import {
   useWorkspace,
   WorkspaceProvider,
@@ -112,7 +112,7 @@ function renderWorkspace(store: CollectionStore, openTabIds: string[] = []) {
     activeTabId: openTabIds[0] ?? null,
   });
   render(
-    <ToastProvider>
+    <>
       <SettingsProvider store={settingsStore}>
         <WorkspaceProvider
           store={store}
@@ -122,7 +122,8 @@ function renderWorkspace(store: CollectionStore, openTabIds: string[] = []) {
           <Probe />
         </WorkspaceProvider>
       </SettingsProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
 }
 

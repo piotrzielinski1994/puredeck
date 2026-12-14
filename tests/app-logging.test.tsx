@@ -1,3 +1,4 @@
+import { Toaster } from "@pziel/pureui";
 import {
   createMemoryHistory,
   createRouter,
@@ -21,7 +22,6 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { AppProviders } from "@/app/providers";
-import { ToastProvider } from "@/components/ui/toast";
 import { Main } from "@/components/workspace/main";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -50,7 +50,7 @@ function renderApp() {
 
 function renderDeckWorkspace() {
   render(
-    <ToastProvider>
+    <>
       <HotkeysProvider>
         <SettingsProvider
           store={createInMemorySettingsStore({
@@ -72,7 +72,8 @@ function renderDeckWorkspace() {
           </ThemeProvider>
         </SettingsProvider>
       </HotkeysProvider>
-    </ToastProvider>,
+      <Toaster />
+    </>,
   );
 }
 

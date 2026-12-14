@@ -1,14 +1,14 @@
 import {
   cn,
-  createHandleUpdateToastSink,
+  createSonnerUpdateToastSink,
   ShortcutsSection,
   UpdatesSection,
   useUpdater,
 } from "@pziel/pureui";
 import { useState } from "react";
+import { toast } from "sonner";
 import { StorageSection } from "@/components/settings/storage-section";
 import { ThemeSection } from "@/components/settings/theme-section";
-import { useToast } from "@/components/ui/toast";
 import { useSettings } from "@/lib/settings/settings-context";
 import { SHORTCUT_ACTIONS } from "@/lib/shortcuts/registry";
 import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
@@ -75,18 +75,18 @@ function SubTab({
   );
 }
 
+const updateToastSink = createSonnerUpdateToastSink(toast);
+
 function UpdatesSettings() {
   const { controller, getVersion } = useUpdater();
-  const { show } = useToast();
-  const [sink] = useState(() => createHandleUpdateToastSink(show));
 
   return (
     <UpdatesSection
       className="p-6"
       controller={controller}
       getVersion={getVersion}
-      sink={sink}
-      notify={{ info: show, error: show }}
+      sink={updateToastSink}
+      notify={{ info: toast, error: toast.error }}
     />
   );
 }

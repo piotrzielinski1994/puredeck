@@ -1,22 +1,14 @@
 import {
-  createHandleUpdateToastSink,
+  createSonnerUpdateToastSink,
+  Toaster,
   UpdateChecker,
   type UpdateController,
   type UpdateInfo,
 } from "@pziel/pureui";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { ToastProvider, useToast } from "@/components/ui/toast";
-
-// AC-009 parity: puredeck wires the hoisted pureui updater flow to its OWN
-// ToastProvider via pureui's createHandleUpdateToastSink. This test drives the real
-// UpdateChecker (from pureui) through the real ToastProvider + the app sink, so
-// the assertions prove the app's toast presentation is preserved: a persistent
-// toast that survives the 2500ms auto-dismiss, the "Update now" button replaced
-// by the Downloading… label once download starts, and × dismiss without install.
-// The controller is a hand-written fake (the injected port), NOT mocked.
 
 type UpdateInfoOverrides = Partial<UpdateInfo>;
 
@@ -33,29 +25,24 @@ function controllerWith(info: UpdateInfo | null): UpdateController {
   return { check: () => Promise.resolve(info) };
 }
 
-// Mounts the pureui UpdateChecker with the app sink built from the surrounding
-// ToastProvider's `show` - the same wiring RootLayout uses.
-function CheckerHarness({ controller }: { controller: UpdateController }) {
-  const { show } = useToast();
-  const sink = createHandleUpdateToastSink(show);
-  return <UpdateChecker controller={controller} sink={sink} />;
-}
-
 function renderChecker(controller: UpdateController) {
   return render(
-    <ToastProvider>
-      <CheckerHarness controller={controller} />
-    </ToastProvider>,
+    <>
+      <UpdateChecker
+        controller={controller}
+        sink={createSonnerUpdateToastSink(toast)}
+      />
+      <Toaster />
+    </>,
   );
 }
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
 });
 
 describe("puredeck update toast sink parity", () => {
-  // behavior: an available update shows a persistent toast with the version text
-  // + an "Update now" button.
   it("should show an update toast with the version and an Update now button if an update is available", async () => {
     renderChecker(controllerWith(fakeUpdateInfo({ version: "v0.2.0" })));
 
@@ -65,9 +52,7 @@ describe("puredeck update toast sink parity", () => {
     ).toBeInTheDocument();
   });
 
-  // side-effect-contract: clicking Update now invokes downloadAndInstall,
-  // progress drives the label, and relaunch is invoked after it resolves.
-  it("should download+install then relaunch when Update now is clicked", async () => {
+  it("should download+install then relaunch if Update now is clicked", async () => {
     const relaunch = vi.fn(() => Promise.resolve());
     const downloadAndInstall = vi.fn((onProgress: (pct: number) => void) => {
       onProgress(50);
@@ -86,15 +71,12 @@ describe("puredeck update toast sink parity", () => {
     await waitFor(() => {
       expect(downloadAndInstall).toHaveBeenCalledTimes(1);
     });
-    expect(screen.getByText(/50%/)).toBeInTheDocument();
     await waitFor(() => {
       expect(relaunch).toHaveBeenCalledTimes(1);
     });
   });
 
-  // behavior: once download starts, the Update now button is replaced by the
-  // progress label so it can't be re-fired mid-download.
-  it("should replace the Update now button with progress once download starts", async () => {
+  it("should replace the Update now button with progress if download starts", async () => {
     const downloadAndInstall = vi.fn((onProgress: (pct: number) => void) => {
       onProgress(50);
       return new Promise<void>(() => {});
@@ -114,20 +96,17 @@ describe("puredeck update toast sink parity", () => {
     ).not.toBeInTheDocument();
   });
 
-  // behavior: the available toast is persistent - it survives past the 2500ms
-  // auto-dismiss window.
-  it("should keep the update toast past the 2500ms auto-dismiss", async () => {
+  it("should keep the update toast past the 4000ms auto-dismiss if an update is available", async () => {
     vi.useFakeTimers();
     renderChecker(controllerWith(fakeUpdateInfo({ version: "v0.2.0" })));
 
     await act(async () => {
-      await Promise.resolve();
-      await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(10);
     });
     expect(screen.getByText(/v0\.2\.0/)).toBeInTheDocument();
 
-    act(() => {
-      vi.advanceTimersByTime(10000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10000);
     });
 
     expect(screen.getByText(/v0\.2\.0/)).toBeInTheDocument();

@@ -1,4 +1,6 @@
 import "@testing-library/jest-dom/vitest";
+import { toast } from "sonner";
+import { afterEach } from "vitest";
 
 // A few tests opt into `@vitest-environment node` (build-level guards with no
 // DOM). The DOM stubs below reference jsdom globals, so skip them when there is
@@ -18,6 +20,7 @@ if (!("ResizeObserver" in globalThis)) {
 
 if (hasDom) {
   Element.prototype.scrollIntoView = () => {};
+  Element.prototype.setPointerCapture = () => {};
 }
 
 if (hasDom && !Range.prototype.getClientRects) {
@@ -55,3 +58,7 @@ if (hasDom) {
     dispatchEvent: () => false,
   });
 }
+
+afterEach(() => {
+  toast.dismiss();
+});
