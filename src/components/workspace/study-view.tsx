@@ -1,6 +1,7 @@
 import { cn, useActionHotkeys } from "@pziel/pureui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { log } from "@/lib/logging/log";
+import { DEFAULT_SESSION_SIZE } from "@/lib/settings/settings";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import {
   type Card as FsrsCard,
@@ -38,15 +39,20 @@ export function StudyView({
   reviews,
   onGrade,
   now: nowProp,
+  sessionSize = DEFAULT_SESSION_SIZE,
 }: {
   deck: Deck;
   reviews: ReviewMap;
   onGrade: (cardId: string, grade: Grade) => FsrsCard;
   now?: Date;
+  sessionSize?: number;
 }) {
-  const now = useMemo(() => nowProp ?? nowDate(), [nowProp]);
+  const [now, setNow] = useState(() => nowProp ?? nowDate());
+  const [graded, setGraded] = useState<ReviewMap>({});
+  const known = useMemo(() => ({ ...reviews, ...graded }), [reviews, graded]);
+  const studiedIds = useMemo(() => new Set(Object.keys(graded)), [graded]);
   const [queue, setQueue] = useState<Card[]>(() =>
-    buildStudyQueue(deck, reviews, now),
+    buildStudyQueue(deck, reviews, now, sessionSize),
   );
   const [isFlipped, setIsFlipped] = useState(false);
   const [tally, setTally] = useState<Record<Grade, number>>(ZERO_TALLY);
@@ -56,14 +62,14 @@ export function StudyView({
     if (hasGraded.current) {
       return;
     }
-    const plan = planStudyQueue(deck, reviews, now);
+    const plan = planStudyQueue(deck, known, now, sessionSize, studiedIds);
     if (plan.skipped > 0) {
       log.debug(
         `study: mirrors skipped deck=${deck.id} skipped=${plan.skipped}`,
       );
     }
     setQueue(plan.cards);
-  }, [deck, reviews, now]);
+  }, [deck, known, now, sessionSize, studiedIds]);
 
   const card = queue[0];
 
@@ -80,11 +86,23 @@ export function StudyView({
     setIsFlipped(false);
     setTally((current) => ({ ...current, [value]: current[value] + 1 }));
     const scheduled = onGrade(card.id, value);
+    setGraded((current) => ({ ...current, [card.id]: scheduled }));
     setQueue((current) =>
       isSameDay(scheduled.due, now)
         ? [...current.slice(1), current[0]]
         : current.slice(1),
     );
+  };
+
+  const startNextSession = () => {
+    const at = nowProp ?? nowDate();
+    const plan = planStudyQueue(deck, known, at, sessionSize, studiedIds);
+    log.info(`study: next session deck=${deck.id} cards=${plan.cards.length}`);
+    hasGraded.current = false;
+    setNow(at);
+    setQueue(plan.cards);
+    setTally(ZERO_TALLY);
+    setIsFlipped(false);
   };
 
   const reviewed =
@@ -118,10 +136,19 @@ export function StudyView({
         </div>
       );
     }
+    const remaining = planStudyQueue(
+      deck,
+      known,
+      nowProp ?? nowDate(),
+      Number.POSITIVE_INFINITY,
+      studiedIds,
+    ).cards.length;
     return (
       <div className="flex h-full flex-col items-center justify-center gap-5 p-6 text-center text-muted-foreground">
         <div className="flex flex-col gap-1">
-          <p className="text-base font-medium text-foreground">All caught up</p>
+          <p className="text-base font-medium text-foreground">
+            {remaining > 0 ? "Session complete" : "All caught up"}
+          </p>
           <p>{`You reviewed ${reviewed} ${reviewed === 1 ? "card" : "cards"} today.`}</p>
         </div>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
@@ -136,6 +163,18 @@ export function StudyView({
           ))}
         </dl>
         <p className="text-sm">{`Accuracy ${accuracy}%`}</p>
+        {remaining > 0 && (
+          <>
+            <p>{`${remaining} more ${remaining === 1 ? "card" : "cards"} due.`}</p>
+            <button
+              type="button"
+              onClick={startNextSession}
+              className="min-h-11 border bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:brightness-90 md:min-h-0"
+            >
+              Next session
+            </button>
+          </>
+        )}
       </div>
     );
   }

@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StudyView } from "@/components/workspace/study-view";
 import {
@@ -518,4 +519,227 @@ describe("StudyView grade dispatch per button (F2 TC-008 / AC-005)", () => {
       expect(onGrade).toHaveBeenCalledWith("c1", value);
     },
   );
+});
+
+function wordDeck(count: number, id = "big"): Deck {
+  return {
+    id,
+    name: "Words",
+    cards: Array.from({ length: count }, (_, index) => ({
+      id: `w${index + 1}`,
+      front: `front-${index + 1}`,
+      back: `back-${index + 1}`,
+    })),
+  };
+}
+
+type Schedule = (cardId: string, grade: Grade) => FsrsCard;
+
+function LiveStudy({
+  deck: liveDeck,
+  sessionSize,
+  schedule = dropOnGrade,
+}: {
+  deck: Deck;
+  sessionSize: number;
+  schedule?: Schedule;
+}) {
+  const [reviews, setReviews] = useState<ReviewMap>({});
+  const onGrade = (cardId: string, value: Grade): FsrsCard => {
+    const next = schedule(cardId, value);
+    setReviews((current) => ({ ...current, [cardId]: next }));
+    return next;
+  };
+  return (
+    <StudyView
+      deck={liveDeck}
+      reviews={reviews}
+      onGrade={onGrade}
+      now={NOW}
+      sessionSize={sessionSize}
+    />
+  );
+}
+
+const readout = (reviewed: number, left: number) =>
+  new RegExp(`reviewed ${reviewed}\\s*·\\s*${left} left`);
+
+function gradeCurrent(label: "Again" | "Hard" | "Good" | "Easy"): string {
+  const front = flipButton().textContent ?? "";
+  fireEvent.click(flipButton());
+  fireEvent.click(screen.getByRole("button", { name: label }));
+  return front;
+}
+
+function gradeEasy(times: number): string[] {
+  return Array.from({ length: times }, () => gradeCurrent("Easy"));
+}
+
+const nextSessionButton = () =>
+  screen.queryByRole("button", { name: "Next session" });
+
+describe("StudyView session cap (F1 TC-001 / AC-001)", () => {
+  it("should start with the first 10 due cards and show reviewed 0 · 10 left if 25 new cards are due and the size is 10", () => {
+    render(<LiveStudy deck={wordDeck(25)} sessionSize={10} />);
+
+    expect(bodyText()).toMatch(readout(0, 10));
+    expect(flipButton().textContent).toBe("front-1");
+  });
+});
+
+describe("StudyView session within the cap (F1 TC-003 / AC-002)", () => {
+  it.each([
+    { due: 3, size: 10 },
+    { due: 3, size: 3 },
+  ])(
+    "should hold all $due due cards and show $due left if the size is $size",
+    ({ due, size }) => {
+      render(<LiveStudy deck={wordDeck(due)} sessionSize={size} />);
+
+      expect(bodyText()).toMatch(readout(0, due));
+    },
+  );
+});
+
+describe("StudyView requeue keeps the session slots (F1 TC-004 / AC-003)", () => {
+  it("should show 2 left after a same-day Again and never show card 3 if the size is 2 and 3 cards are due", () => {
+    const schedule = vi
+      .fn<Schedule>()
+      .mockReturnValueOnce(fsrsCardDueAt(SAME_DAY_DUE))
+      .mockReturnValue(fsrsCardDueAt(NEXT_DAY_DUE));
+    render(
+      <LiveStudy deck={wordDeck(3)} sessionSize={2} schedule={schedule} />,
+    );
+
+    const seen = [gradeCurrent("Again")];
+    expect(bodyText()).toMatch(readout(1, 2));
+    seen.push(...gradeEasy(2));
+
+    expect(seen).toEqual(["front-1", "front-2", "front-1"]);
+    expect(screen.getByText("You reviewed 3 cards today.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /flip card/i })).toBeNull();
+  });
+});
+
+describe("StudyView size change mid-session (F1 TC-006 / AC-004 / AC-007)", () => {
+  it("should keep 9 left after the size drops to 2 and start the next session with 2 cards if one card was graded first", () => {
+    const big = wordDeck(15);
+    const { rerender } = render(<LiveStudy deck={big} sessionSize={10} />);
+
+    gradeEasy(1);
+    rerender(<LiveStudy deck={big} sessionSize={2} />);
+
+    expect(bodyText()).toMatch(readout(1, 9));
+
+    gradeEasy(9);
+    fireEvent.click(screen.getByRole("button", { name: "Next session" }));
+
+    expect(bodyText()).toMatch(readout(0, 2));
+  });
+});
+
+describe("StudyView size change before the first grade (F1 TC-007 / AC-004)", () => {
+  it("should rebuild the session to 2 left if the size drops from 10 to 2 before any grade", () => {
+    const big = wordDeck(15);
+    const { rerender } = render(<LiveStudy deck={big} sessionSize={10} />);
+
+    rerender(<LiveStudy deck={big} sessionSize={2} />);
+
+    expect(bodyText()).toMatch(readout(0, 2));
+  });
+});
+
+describe("StudyView session complete with cards still due (F1 TC-005/TC-008/TC-009 / AC-005)", () => {
+  it("should show 4 more cards due after one Easy grade if the size is 1 and 5 cards are due", () => {
+    render(<LiveStudy deck={wordDeck(5)} sessionSize={1} />);
+
+    expect(bodyText()).toMatch(readout(0, 1));
+    gradeEasy(1);
+
+    expect(screen.getByText("Session complete")).toBeInTheDocument();
+    expect(screen.getByText("4 more cards due.")).toBeInTheDocument();
+  });
+
+  it("should show Session complete, 2 more cards due, a Next session button and an Easy 10 tally if 12 are due and 10 are graded Easy", () => {
+    render(<LiveStudy deck={wordDeck(12)} sessionSize={10} />);
+
+    gradeEasy(10);
+
+    expect(screen.getByText("Session complete")).toBeInTheDocument();
+    expect(screen.queryByText(/all caught up/i)).not.toBeInTheDocument();
+    expect(screen.getByText("2 more cards due.")).toBeInTheDocument();
+    expect(nextSessionButton()).toBeInTheDocument();
+    expect(bodyText()).toMatch(/easy\D*10/i);
+    expect(bodyText()).toMatch(/accuracy/i);
+  });
+
+  it("should use the singular 1 more card due if 11 are due and the size is 10", () => {
+    render(<LiveStudy deck={wordDeck(11)} sessionSize={10} />);
+
+    gradeEasy(10);
+
+    expect(screen.getByText("1 more card due.")).toBeInTheDocument();
+  });
+});
+
+describe("StudyView session complete with nothing due (F1 TC-010 / AC-006)", () => {
+  it("should show All caught up with no due line and no Next session button if all 4 due cards are graded and the size is 10", () => {
+    render(<LiveStudy deck={wordDeck(4)} sessionSize={10} />);
+
+    gradeEasy(4);
+
+    expect(screen.getByText("All caught up")).toBeInTheDocument();
+    expect(screen.queryByText(/more cards? due/i)).not.toBeInTheDocument();
+    expect(nextSessionButton()).not.toBeInTheDocument();
+  });
+});
+
+describe("StudyView next session (F1 TC-011 / AC-007)", () => {
+  it("should show card 11 with reviewed 0 · 2 left and a fresh tally if Next session is pressed after 10 of 12 due cards", () => {
+    render(<LiveStudy deck={wordDeck(12)} sessionSize={10} />);
+    gradeEasy(10);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next session" }));
+
+    expect(flipButton().textContent).toBe("front-11");
+    expect(bodyText()).toMatch(readout(0, 2));
+
+    gradeEasy(2);
+
+    expect(screen.getByText("All caught up")).toBeInTheDocument();
+    expect(screen.getByText("You reviewed 2 cards today.")).toBeInTheDocument();
+    expect(bodyText()).toMatch(/easy\D*2(?!\d)/i);
+  });
+});
+
+describe("StudyView Next session touch target (F1 TC-018 / AC-013)", () => {
+  it("should give the Next session button the min-h-11 touch height if the summary offers it", () => {
+    render(<LiveStudy deck={wordDeck(12)} sessionSize={10} />);
+    gradeEasy(10);
+
+    expect(nextSessionButton()).toHaveClass("min-h-11");
+  });
+});
+
+describe("StudyView next session log line (F1 TC-020 / AC-015)", () => {
+  let capture: ReturnType<typeof captureLog>;
+
+  beforeEach(() => {
+    capture = captureLog();
+  });
+
+  afterEach(() => {
+    capture.restore();
+  });
+
+  it("should emit exactly one info line with the deck id and card count if Next session is pressed with 2 cards due", () => {
+    render(<LiveStudy deck={wordDeck(12, "d7")} sessionSize={10} />);
+    gradeEasy(10);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next session" }));
+
+    expect(capture.withPrefix("study: next session")).toEqual([
+      { level: "info", message: "study: next session deck=d7 cards=2" },
+    ]);
+  });
 });

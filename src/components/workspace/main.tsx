@@ -26,6 +26,7 @@ function ActiveSurface() {
     reviews,
     gradeCard,
   } = useWorkspace();
+  const { settings } = useSettings();
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? null;
 
   if (!activeTab) {
@@ -45,6 +46,7 @@ function ActiveSurface() {
         deck={deck}
         reviews={reviews}
         onGrade={gradeCard}
+        sessionSize={settings.sessionSize}
       />
     );
   }
