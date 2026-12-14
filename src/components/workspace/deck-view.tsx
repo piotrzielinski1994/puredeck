@@ -49,7 +49,7 @@ export function DeckView({
           <GraduationCap className="size-4" />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1">
         <CardGrid
           cards={deck.cards}
           onEditCard={onEditCard}

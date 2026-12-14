@@ -26,6 +26,17 @@ export const Empty: Story = {
   args: { cards: [] },
 };
 
+export const ThousandsOfCards: Story = {
+  args: {
+    cards: Array.from({ length: 3000 }, (_, index) => ({
+      id: `many-${index}`,
+      front: `front ${index}`,
+      back: `back ${index}`,
+    })),
+  },
+  decorators: [frame("h-[30rem]")],
+};
+
 export const LongText: Story = {
   args: {
     cards: [

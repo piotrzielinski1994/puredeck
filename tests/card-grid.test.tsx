@@ -1,4 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CardGrid } from "@/components/workspace/card-grid";
@@ -183,5 +189,81 @@ describe("CardGrid Enter key (TC-001..TC-008)", () => {
     await user.keyboard("{Tab}");
 
     expect(onAddCard).toHaveBeenCalledTimes(1);
+  });
+});
+
+function manyCards(count: number): Card[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `m${index}`,
+    front: `front ${index}`,
+    back: `back ${index}`,
+  }));
+}
+
+function renderMany(count: number) {
+  const onEditCard = vi.fn();
+  render(
+    <>
+      <CardGrid
+        cards={manyCards(count)}
+        onEditCard={onEditCard}
+        onRemoveCard={vi.fn()}
+        onAddCard={vi.fn()}
+      />
+      <button type="button">outside</button>
+    </>,
+  );
+  const grid = screen.getByRole("grid");
+  Object.defineProperty(grid, "clientHeight", {
+    configurable: true,
+    value: 370,
+  });
+  const scrollTo = (top: number): void => {
+    Object.defineProperty(grid, "scrollTop", {
+      configurable: true,
+      value: top,
+    });
+    fireEvent.scroll(grid);
+  };
+  return { onEditCard, scrollTo };
+}
+
+describe("CardGrid windowing", () => {
+  it("should render only a window of rows if the deck has thousands of cards", () => {
+    renderMany(3000);
+
+    expect(
+      screen.getAllByRole("button", { name: /^Remove / }).length,
+    ).toBeLessThan(100);
+    expect(screen.getByLabelText("Front of front 0")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Front of front 2999")).toBeNull();
+    expect(screen.getByLabelText("New card front")).toBeInTheDocument();
+  });
+
+  it("should render the rows at the scroll position if the grid is scrolled", () => {
+    const { scrollTo } = renderMany(3000);
+
+    act(() => scrollTo(2990 * 37));
+
+    expect(screen.getByLabelText("Front of front 2999")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Front of front 0")).toBeNull();
+    expect(
+      screen.getAllByRole("button", { name: /^Remove / }).length,
+    ).toBeLessThan(100);
+  });
+
+  it("should keep a focused row mounted and commit its edit if it is scrolled out of the window", async () => {
+    const user = userEvent.setup();
+    const { onEditCard, scrollTo } = renderMany(3000);
+
+    const front = screen.getByLabelText("Front of front 0");
+    await user.type(front, "X");
+    act(() => scrollTo(2990 * 37));
+
+    expect(screen.getByLabelText("Front of front 0")).toBe(front);
+
+    await user.click(screen.getByText("outside"));
+
+    expect(onEditCard).toHaveBeenCalledWith("m0", { front: "front 0X" });
   });
 });
