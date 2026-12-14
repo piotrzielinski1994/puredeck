@@ -1,4 +1,9 @@
-import { type LogLine, parseLogLine } from "@pziel/pureui";
+import {
+  type LogLine,
+  type LogStream,
+  parseLogLine,
+  useLogStream,
+} from "@pziel/pureui";
 import {
   createContext,
   type ReactNode,
@@ -11,7 +16,6 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { log, logOutcome } from "@/lib/logging/log";
-import { createNoopLogStream, type LogStream } from "@/lib/logging/log-stream";
 import { useSettings } from "@/lib/settings/settings-context";
 import {
   createScheduler,
@@ -466,24 +470,7 @@ export function WorkspaceProvider({
     [logLines, appendLogLine, clearLogLines],
   );
 
-  useEffect(() => {
-    const stream = logStream ?? createNoopLogStream();
-    let disposed = false;
-    let unsubscribe: (() => void) | null = null;
-    stream.subscribe(appendLogLine).then((fn) => {
-      if (disposed) {
-        fn();
-        return;
-      }
-      unsubscribe = fn;
-    });
-    return () => {
-      disposed = true;
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
-  }, [logStream, appendLogLine]);
+  useLogStream(logStream, appendLogLine);
 
   const value = useMemo<WorkspaceContextValue>(
     () => ({

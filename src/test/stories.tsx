@@ -1,10 +1,10 @@
+import type { LogStream } from "@pziel/pureui";
 import type { Decorator } from "@storybook/react-vite";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   useWorkspace,
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
-import type { LogStream } from "@/lib/logging/log-stream";
 import {
   type Card as FsrsCard,
   newCard,

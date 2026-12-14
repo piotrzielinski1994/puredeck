@@ -1,7 +1,9 @@
 import {
   CommandPalette,
   createAppVersionGetter,
+  createNoopLogStream,
   createNoopWindowController,
+  createPluginLogStream,
   createSonnerUpdateToastSink,
   Toaster,
   UpdateChecker,
@@ -11,6 +13,7 @@ import {
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
+import { attachLogger } from "@tauri-apps/plugin-log";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
@@ -20,10 +23,6 @@ import {
 } from "@/components/workspace/workspace-context";
 import { demoFiles, demoSettings } from "@/lib/collection/demo-seed";
 import { log } from "@/lib/logging/log";
-import {
-  createNoopLogStream,
-  createTauriLogStream,
-} from "@/lib/logging/log-stream";
 import { PaletteProvider, usePalette } from "@/lib/palette/palette-context";
 import { isDevBrowser } from "@/lib/runtime/environment";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
@@ -126,7 +125,7 @@ function RootLayout() {
   const [updateController] = useState(createUpdateControllerForEnv);
   const [windowController] = useState(createWindowControllerForEnv);
   const [logStream] = useState(() =>
-    isTauri() ? createTauriLogStream() : createNoopLogStream(),
+    isTauri() ? createPluginLogStream(attachLogger) : createNoopLogStream(),
   );
   const [collectionStore] = useState(() =>
     isDevBrowser() ? createInMemoryCollectionStore(demoFiles()) : undefined,
