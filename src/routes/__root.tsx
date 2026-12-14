@@ -154,7 +154,7 @@ function RootLayout() {
                   logStream={logStream}
                   store={collectionStore}
                 >
-                  <div className="h-screen pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+                  <div className="relative h-screen pt-[env(safe-area-inset-top)] before:absolute before:inset-x-0 before:top-0 before:h-[env(safe-area-inset-top)] before:bg-muted/30 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
                     <Outlet />
                   </div>
                   <ShellPalette />

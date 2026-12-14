@@ -48,4 +48,28 @@ describe("Android edge-to-edge safe area", () => {
       "pl-[env(safe-area-inset-left)]",
     );
   });
+
+  it("should paint the status bar strip in the mobile header color so the system bar blends into the header", async () => {
+    const testRouter = createRouter({
+      routeTree: rootRoute.addChildren([indexRoute]),
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
+    const { container } = render(
+      <AppProviders>
+        <RouterProvider router={testRouter} />
+      </AppProviders>,
+    );
+
+    await screen.findByText("No deck open");
+    const shell = container.querySelector(".h-screen");
+
+    expect(shell).toHaveClass(
+      "relative",
+      "before:absolute",
+      "before:inset-x-0",
+      "before:top-0",
+      "before:h-[env(safe-area-inset-top)]",
+      "before:bg-muted/30",
+    );
+  });
 });
