@@ -469,3 +469,53 @@ describe("StudyView mirrors skipped log line (F3 TC-014/TC-015 / AC-009)", () =>
     ).toEqual(["study: mirrors skipped deck=d1 skipped=1"]);
   });
 });
+
+const flipCardAndGradeNames = () =>
+  screen
+    .getAllByRole("button")
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+
+describe("StudyView grade order (F2 TC-007 / AC-004)", () => {
+  it("should list the grade buttons as Again Hard Good Easy right after Flip card if the card is flipped", () => {
+    render(
+      <StudyView deck={deck} reviews={{}} onGrade={dropOnGrade} now={NOW} />,
+    );
+
+    fireEvent.click(flipButton());
+
+    const names = flipCardAndGradeNames();
+    const flipIndex = names.indexOf("Flip card");
+    expect(flipIndex).toBeGreaterThanOrEqual(0);
+    expect(names.slice(flipIndex + 1)).toEqual([
+      "Again",
+      "Hard",
+      "Good",
+      "Easy",
+    ]);
+  });
+});
+
+describe("StudyView grade dispatch per button (F2 TC-008 / AC-005)", () => {
+  it.each([
+    { label: "Again", rating: Rating.Again, value: 1 },
+    { label: "Hard", rating: Rating.Hard, value: 2 },
+    { label: "Good", rating: Rating.Good, value: 3 },
+    { label: "Easy", rating: Rating.Easy, value: 4 },
+  ] as const)(
+    "should call onGrade once with c1 and rating $value if the $label button is clicked",
+    ({ label, rating, value }) => {
+      const onGrade =
+        vi.fn<(cardId: string, grade: Grade) => FsrsCard>(dropOnGrade);
+      render(
+        <StudyView deck={deck} reviews={{}} onGrade={onGrade} now={NOW} />,
+      );
+
+      fireEvent.click(flipButton());
+      fireEvent.click(screen.getByRole("button", { name: label }));
+
+      expect(rating).toBe(value);
+      expect(onGrade).toHaveBeenCalledTimes(1);
+      expect(onGrade).toHaveBeenCalledWith("c1", value);
+    },
+  );
+});
