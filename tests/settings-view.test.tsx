@@ -120,3 +120,18 @@ describe("SettingsView tab row on a phone (F1 TC-018 / AC-013)", () => {
     }
   });
 });
+
+describe("SettingsView theme mode row (R11 TC-016 / AC-013)", () => {
+  it("should render Light, Dark and System as pureui Buttons if the Theme section is open", async () => {
+    renderSettings();
+
+    await screen.findByRole("button", { name: "System" });
+
+    for (const name of ["Light", "Dark", "System"]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute(
+        "data-slot",
+        "button",
+      );
+    }
+  });
+});
