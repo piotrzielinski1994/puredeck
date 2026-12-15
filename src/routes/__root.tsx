@@ -55,6 +55,7 @@ function ShellPalette() {
   useActionHotkeys(
     {
       "open-command-palette": () => setIsPaletteOpen(!isPaletteOpen),
+      "open-settings": openSettings,
       "toggle-logs-panel": () => saveLogsPanelOpen(!settings.logsPanelOpen),
       "toggle-fullscreen": () => void toggleFullscreen(windowController),
       "toggle-theme": toggleTheme,
@@ -75,7 +76,7 @@ function ShellPalette() {
       onOpenChange={setIsPaletteOpen}
       commands={[
         { key: "new-deck", name: "New deck", run: () => createDeck() },
-        { key: "open-settings", name: "Open Settings", run: openSettings },
+        { key: "open-settings", name: "Open settings", run: openSettings },
         {
           key: "toggle-logs-panel",
           name: "Toggle logs panel",

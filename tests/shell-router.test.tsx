@@ -48,7 +48,7 @@ describe("shell routing (AC-011 / TC-011)", () => {
 
     fireEvent.keyDown(document, { key: "k", code: "KeyK", ctrlKey: true });
 
-    await user.click(await screen.findByText("Open Settings"));
+    await user.click(await screen.findByText("Open settings"));
 
     await waitFor(() => {
       expect(screen.getByRole("tab", { name: /Settings/ })).toBeInTheDocument();

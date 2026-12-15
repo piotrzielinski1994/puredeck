@@ -7,6 +7,7 @@ import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
 
 const EXPECTED: Record<ShortcutActionId, string> = {
   "open-command-palette": "Mod+K",
+  "open-settings": "Mod+,",
   "flip-card": "Space",
   "toggle-sidebar": "Mod+B",
   "panel-expand": "Mod+Alt+=",
@@ -49,5 +50,29 @@ describe("findConflict (AC-005 / TC-014)", () => {
     const owner = findConflict("Mod+K", "flip-card", effective);
 
     expect(owner).toBe("open-command-palette");
+  });
+});
+
+describe("open-settings keymap fallback (F5 AC-007 / TC-009)", () => {
+  it("should resolve open-settings to Mod+, if the keymap has no open-settings entry", () => {
+    const effective = resolveShortcuts({});
+
+    expect(effective["open-settings"]).toEqual(["Mod+,"]);
+  });
+});
+
+describe("open-settings default conflict (F5 AC-008 / TC-010)", () => {
+  it("should find no conflict for Mod+, and keep every other default if no override is set", () => {
+    const effective = resolveShortcuts({});
+
+    expect(findConflict("Mod+,", "open-settings", effective)).toBeNull();
+    expect(
+      Object.fromEntries(
+        Object.entries(effective).map(([id, hotkeys]) => [id, hotkeys[0]]),
+      ),
+    ).toEqual(EXPECTED);
+    expect(
+      Object.values(effective).every((hotkeys) => hotkeys.length === 1),
+    ).toBe(true);
   });
 });

@@ -63,3 +63,11 @@ describe("mergeSettings shortcuts migration (AC-002 / TC-004 / TC-005)", () => {
     });
   });
 });
+
+describe("open-settings override survives the load filter (F5 AC-007 / TC-009)", () => {
+  it("should keep a stored open-settings override if settings are merged on load", () => {
+    const merged = mergedShortcuts({ "open-settings": ["Mod+Alt+S"] });
+
+    expect(merged["open-settings"]).toEqual(["Mod+Alt+S"]);
+  });
+});

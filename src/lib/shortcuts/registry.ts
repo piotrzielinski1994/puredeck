@@ -1,5 +1,6 @@
 export type ShortcutActionId =
   | "open-command-palette"
+  | "open-settings"
   | "flip-card"
   | "toggle-sidebar"
   | "panel-expand"
@@ -24,6 +25,12 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     name: "Open command palette",
     description: "Search and run any action from a command list.",
     defaultHotkey: "Mod+K",
+  },
+  {
+    id: "open-settings",
+    name: "Open settings",
+    description: "Go to the settings page.",
+    defaultHotkey: "Mod+,",
   },
   {
     id: "flip-card",

@@ -137,3 +137,15 @@ describe("ShortcutsSection edit/replace (AC-004 / AC-006 / TC-015)", () => {
     expect(persisted.shortcuts["toggle-sidebar"]).toEqual(["Mod+Y", "Mod+G"]);
   });
 });
+
+describe("ShortcutsSection open-settings row (F5 AC-007 / TC-008)", () => {
+  it("should list Open settings with Mod+, if no override is set", async () => {
+    renderSection();
+
+    expect(
+      await screen.findByRole("button", {
+        name: `Edit ${formatForDisplay("Mod+,")} for Open settings`,
+      }),
+    ).toBeInTheDocument();
+  });
+});
