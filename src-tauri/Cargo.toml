@@ -1,6 +1,6 @@
 [package]
 name = "puredeck"
-version = "0.3.0"
+version = "0.4.0"
 description = "puredeck - a keyboard-driven, file-based desktop flashcards app"
 authors = ["Piotr Zieliński"]
 edition = "2021"
