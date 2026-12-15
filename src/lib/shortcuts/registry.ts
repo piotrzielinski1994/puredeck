@@ -6,7 +6,8 @@ export type ShortcutActionId =
   | "panel-shrink"
   | "save-active-deck"
   | "toggle-logs-panel"
-  | "toggle-fullscreen";
+  | "toggle-fullscreen"
+  | "toggle-theme";
 
 export type ShortcutAction = {
   id: ShortcutActionId;
@@ -65,5 +66,11 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
     name: "Toggle fullscreen",
     description: "Enter or leave fullscreen.",
     defaultHotkey: "F11",
+  },
+  {
+    id: "toggle-theme",
+    name: "Toggle theme",
+    description: "Cycle the theme: light, dark, system.",
+    defaultHotkey: "Mod+Shift+L",
   },
 ];

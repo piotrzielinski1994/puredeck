@@ -31,7 +31,7 @@ import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { SettingsProvider, useSettings } from "@/lib/settings/settings-context";
 import { createSettingsStore } from "@/lib/settings/store-factory";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
-import { ThemeProvider } from "@/lib/theme/theme-context";
+import { ThemeProvider, useThemeToggle } from "@/lib/theme/theme-context";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
 import { updateToastSink } from "@/lib/updater/update-toast-sink";
 import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
@@ -50,12 +50,14 @@ function ShellPalette() {
   const { isOpen: isPaletteOpen, setOpen: setIsPaletteOpen } = usePalette();
   const { saveLogsPanelOpen, settings } = useSettings();
   const windowController = useWindowController();
+  const toggleTheme = useThemeToggle();
 
   useActionHotkeys(
     {
       "open-command-palette": () => setIsPaletteOpen(!isPaletteOpen),
       "toggle-logs-panel": () => saveLogsPanelOpen(!settings.logsPanelOpen),
       "toggle-fullscreen": () => void toggleFullscreen(windowController),
+      "toggle-theme": toggleTheme,
     },
     useEffectiveShortcuts(),
     { preventDefault: true },
@@ -84,6 +86,7 @@ function ShellPalette() {
           name: "Toggle fullscreen",
           run: () => void toggleFullscreen(windowController),
         },
+        { key: "toggle-theme", name: "Toggle theme", run: toggleTheme },
         ...decks.map((deck) => ({
           key: `study-${deck.id}`,
           name: `Study: ${deck.name}`,
