@@ -1,6 +1,14 @@
 import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
-import { Button, cn, DEFAULT_THEME_COLORS } from "@pziel/pureui";
+import {
+  APP_TOKENS,
+  applyDefaults,
+  Button,
+  cn,
+  DEFAULT_THEME_COLORS,
+  diffOverrides,
+  EDITOR_TOKENS,
+} from "@pziel/pureui";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useMemo, useState } from "react";
 import { log } from "@/lib/logging/log";
@@ -14,7 +22,6 @@ import {
   type EditorColors,
   makeJsonEditorExtensions,
 } from "@/lib/theme/editor-theme";
-import { applyDefaults, diffOverrides } from "@/lib/theme/overrides";
 import { useTheme } from "@/lib/theme/theme-context";
 
 const MODES: { id: ThemeMode; label: string }[] = [
@@ -71,7 +78,12 @@ function ColorEditor() {
         );
         return;
       }
-      const overrides = diffOverrides(value, DEFAULT_THEME_COLORS);
+      const overrides = diffOverrides(
+        value,
+        DEFAULT_THEME_COLORS,
+        APP_TOKENS,
+        EDITOR_TOKENS,
+      );
       const tokens = [overrides.light, overrides.dark].reduce(
         (sum, mode) =>
           sum +

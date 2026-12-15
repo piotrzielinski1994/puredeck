@@ -1,5 +1,5 @@
 import { EditorView, runScopeHandlers } from "@codemirror/view";
-import { DEFAULT_THEME_COLORS } from "@pziel/pureui";
+import { applyDefaults, DEFAULT_THEME_COLORS } from "@pziel/pureui";
 import {
   act,
   cleanup,
@@ -17,7 +17,6 @@ import {
   type ThemeColors,
 } from "@/lib/settings/settings";
 import { SettingsProvider } from "@/lib/settings/settings-context";
-import { applyDefaults } from "@/lib/theme/overrides";
 import { ThemeProvider } from "@/lib/theme/theme-context";
 
 function stubMatchMedia(matches = false) {
@@ -187,6 +186,41 @@ describe("ThemeSection color editor (AC-009 / AC-010 / TC-012 / TC-013)", () => 
     const persisted = saved[saved.length - 1].theme.colors;
     expect(persisted.light.tokens.primary).toBe("oklch(0.55 0.22 27)");
     expect(persisted.light.tokens.background).toBeUndefined();
+  });
+
+  it("should drop an override if its token is set back to the default with extra spaces", async () => {
+    const seeded: ThemeColors = {
+      ...DEFAULT_SETTINGS.theme.colors,
+      light: {
+        tokens: { primary: "oklch(0.55 0.22 27)" },
+        editor: {},
+      },
+    };
+    const { saved } = renderSection(seeded);
+
+    await waitFor(() => {
+      expect(document.querySelector(".cm-editor")).not.toBeNull();
+    });
+
+    const full = applyDefaults(seeded, DEFAULT_THEME_COLORS);
+    const spaced = DEFAULT_THEME_COLORS.light.tokens.primary.replaceAll(
+      " ",
+      "  ",
+    );
+    const edited: ThemeColors = {
+      ...full,
+      light: {
+        ...full.light,
+        tokens: { ...full.light.tokens, primary: spaced },
+      },
+    };
+    await setDoc(JSON.stringify(edited, null, 2));
+    await pressModS();
+
+    await waitFor(() => {
+      expect(saved.length).toBeGreaterThan(0);
+    });
+    expect(saved[saved.length - 1].theme.colors.light.tokens).toEqual({});
   });
 
   it("should disable Save if the editor holds invalid JSON", async () => {
