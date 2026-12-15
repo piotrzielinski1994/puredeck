@@ -25,6 +25,7 @@ puredeck must be usable on mobile - **especially Android** - not just desktop. T
 - **Touch-first interaction.** Hit targets must be finger-sized; do not rely on hover, right-click, or a physical keyboard for any core action. Every keyboard shortcut needs an on-screen affordance (button/menu) that reaches the same action, since a phone has no `Mod+K`.
 - **No desktop-only assumptions.** Features that lean on the filesystem (e.g. the `collections/` directory, hand-editing JSON), a menu bar, window chrome, or multi-window must have a mobile-viable path or degrade cleanly. Check the Android/iOS story before wiring a desktop-only API.
 - When building or reviewing any UI, verify it works at a phone breakpoint (~360-400px wide) with touch, not only in the desktop webview.
+- **Browser default guards**: `installBrowserDefaultGuards(window)` from `@pziel/pureui` is mounted once in [src/app/providers.tsx](src/app/providers.tsx). It calls `preventDefault` (never `stopPropagation`) on `contextmenu` and on the reserved Cmd/Ctrl slice (`r = + - _ 0 f g p s u`), so the webview never reloads/zooms/prints/saves/view-sources or opens native find, while app hotkeys on a reserved combo (`Mod+S`) keep firing.
 
 ## Communication
 
