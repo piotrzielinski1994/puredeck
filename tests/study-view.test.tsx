@@ -743,3 +743,31 @@ describe("StudyView next session log line (F1 TC-020 / AC-015)", () => {
     ]);
   });
 });
+
+describe("StudyView next session hotkey", () => {
+  it("should start the next session if N is pressed after 10 of 12 due cards", () => {
+    render(<LiveStudy deck={wordDeck(12)} sessionSize={10} />);
+    gradeEasy(10);
+
+    fireEvent.keyDown(document, { key: "n", code: "KeyN" });
+
+    expect(flipButton().textContent).toBe("front-11");
+    expect(bodyText()).toMatch(readout(0, 2));
+  });
+
+  it("should keep the current card and log a skipped line if N is pressed mid-session", () => {
+    const capture = captureLog();
+    render(<LiveStudy deck={wordDeck(12)} sessionSize={10} />);
+
+    fireEvent.keyDown(document, { key: "n", code: "KeyN" });
+
+    expect(flipButton().textContent).toBe("front-1");
+    expect(capture.withPrefix("study: next session")).toEqual([
+      {
+        level: "info",
+        message: "study: next session skipped deck=big reason=in-session",
+      },
+    ]);
+    capture.restore();
+  });
+});

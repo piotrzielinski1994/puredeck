@@ -61,24 +61,7 @@ function ActiveSurface() {
 
 export function Main() {
   const { settings, saveSidebarCollapsed } = useSettings();
-  const { tabs, activeTabId, deckById, saveDeck } = useWorkspace();
-
-  const saveActiveDeck = (): void => {
-    const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? null;
-    if (activeTab?.kind !== "deck" || !activeTab.deckId) {
-      return;
-    }
-    const deck = deckById(activeTab.deckId);
-    if (!deck) {
-      return;
-    }
-    const focused = document.activeElement;
-    if (focused instanceof HTMLInputElement) {
-      focused.blur();
-      return;
-    }
-    saveDeck(deck);
-  };
+  const { saveActiveDeck } = useWorkspace();
 
   useActionHotkeys(
     {

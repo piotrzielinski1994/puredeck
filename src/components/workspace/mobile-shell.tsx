@@ -5,13 +5,14 @@ import { useState } from "react";
 import { LogsPanel } from "@/components/workspace/logs-panel";
 import { Main } from "@/components/workspace/main";
 import { Sidebar } from "@/components/workspace/sidebar";
-import { log } from "@/lib/logging/log";
 import { usePalette } from "@/lib/palette/palette-context";
+import { useSettings } from "@/lib/settings/settings-context";
 
 export function MobileShell() {
   const { setOpen: setPaletteOpen } = usePalette();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isLogsOpen, setIsLogsOpen] = useState(false);
+  const { settings, saveLogsPanelOpen } = useSettings();
+  const isLogsOpen = settings.logsPanelOpen;
 
   return (
     <div className="flex h-full flex-col">
@@ -30,10 +31,7 @@ export function MobileShell() {
         <button
           type="button"
           aria-label="Logs"
-          onClick={() => {
-            log.info(`layout: logs panel open=${!isLogsOpen}`);
-            setIsLogsOpen(!isLogsOpen);
-          }}
+          onClick={() => saveLogsPanelOpen(!isLogsOpen)}
           className={cn(
             "flex min-h-11 w-11 items-center justify-center border-l text-muted-foreground hover:bg-accent hover:text-foreground",
             isLogsOpen && "bg-accent text-foreground",

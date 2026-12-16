@@ -2,7 +2,6 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  useActionHotkeys,
   useIsMobile,
 } from "@pziel/pureui";
 import { useRef } from "react";
@@ -13,7 +12,7 @@ import { MobileShell } from "@/components/workspace/mobile-shell";
 import { Sidebar } from "@/components/workspace/sidebar";
 import { log } from "@/lib/logging/log";
 import { useSettings } from "@/lib/settings/settings-context";
-import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
+import { useViewActions } from "@/lib/shortcuts/use-view-actions";
 import {
   PANEL_RESIZE_STEP,
   stepSidebarLayout,
@@ -68,6 +67,7 @@ export function WorkspaceLayout() {
   const resizeSidebar = (deltaPct: number): void => {
     const handle = groupRef.current;
     if (handle === null) {
+      log.info("layout: sidebar resize skipped reason=no-sidebar");
       return;
     }
     const next = stepSidebarLayout(handle.getLayout(), deltaPct);
@@ -75,14 +75,10 @@ export function WorkspaceLayout() {
     handle.setLayout(next);
   };
 
-  useActionHotkeys(
-    {
-      "panel-expand": () => resizeSidebar(PANEL_RESIZE_STEP),
-      "panel-shrink": () => resizeSidebar(-PANEL_RESIZE_STEP),
-    },
-    useEffectiveShortcuts(),
-    { preventDefault: true },
-  );
+  useViewActions({
+    "panel-expand": () => resizeSidebar(PANEL_RESIZE_STEP),
+    "panel-shrink": () => resizeSidebar(-PANEL_RESIZE_STEP),
+  });
 
   if (isMobile) {
     return <MobileShell />;

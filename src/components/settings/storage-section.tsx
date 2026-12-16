@@ -1,28 +1,10 @@
-import { cn, useIsMobile } from "@pziel/pureui";
-import { open } from "@tauri-apps/plugin-dialog";
+import { cn } from "@pziel/pureui";
 import { GoogleDriveSection } from "@/components/settings/google-drive-section";
-import { log, logError } from "@/lib/logging/log";
-import { useSettings } from "@/lib/settings/settings-context";
+import { useCollectionFolder } from "@/components/settings/use-collection-folder";
 
 export function StorageSection() {
-  const { settings, saveCollectionPath } = useSettings();
-  const isMobile = useIsMobile();
-  const { collectionPath } = settings;
-
-  const chooseFolder = async (): Promise<void> => {
-    let selected: unknown;
-    try {
-      selected = await open({ directory: true, multiple: false });
-    } catch (error) {
-      logError("settings: collection folder failed", error);
-      return;
-    }
-    if (typeof selected !== "string") {
-      log.info("settings: collection folder cancelled");
-      return;
-    }
-    saveCollectionPath(selected);
-  };
+  const { collectionPath, isMobile, chooseFolder, resetFolder } =
+    useCollectionFolder();
 
   return (
     <section className="flex flex-col gap-1 p-6">
@@ -56,7 +38,7 @@ export function StorageSection() {
             {collectionPath !== undefined && (
               <button
                 type="button"
-                onClick={() => saveCollectionPath(undefined)}
+                onClick={resetFolder}
                 className="border px-4 py-1.5 text-sm hover:bg-accent"
               >
                 Reset to default

@@ -1,8 +1,8 @@
-import { cn, useActionHotkeys } from "@pziel/pureui";
+import { cn } from "@pziel/pureui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { log } from "@/lib/logging/log";
 import { DEFAULT_SESSION_SIZE } from "@/lib/settings/settings";
-import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
+import { useViewActions } from "@/lib/shortcuts/use-view-actions";
 import {
   type Card as FsrsCard,
   type Grade,
@@ -74,7 +74,11 @@ export function StudyView({
   const card = queue[0];
 
   const flip = () => {
-    if (!card || isFlipped) {
+    if (!card) {
+      log.info(`study: flip skipped deck=${deck.id} reason=no-card`);
+      return;
+    }
+    if (isFlipped) {
       return;
     }
     log.info(`study: flip card=${card.id}`);
@@ -82,6 +86,12 @@ export function StudyView({
   };
 
   const grade = (value: Grade) => {
+    if (!card || !isFlipped) {
+      log.info(
+        `study: grade skipped deck=${deck.id} reason=${card ? "not-flipped" : "no-card"}`,
+      );
+      return;
+    }
     hasGraded.current = true;
     setIsFlipped(false);
     setTally((current) => ({ ...current, [value]: current[value] + 1 }));
@@ -97,6 +107,12 @@ export function StudyView({
   const startNextSession = () => {
     const at = nowProp ?? nowDate();
     const plan = planStudyQueue(deck, known, at, sessionSize, studiedIds);
+    if (card || plan.cards.length === 0) {
+      log.info(
+        `study: next session skipped deck=${deck.id} reason=${card ? "in-session" : "none-due"}`,
+      );
+      return;
+    }
     log.info(`study: next session deck=${deck.id} cards=${plan.cards.length}`);
     hasGraded.current = false;
     setNow(at);
@@ -115,8 +131,13 @@ export function StudyView({
       ? 0
       : Math.round(((reviewed - tally[Rating.Again]) / reviewed) * 100);
 
-  useActionHotkeys({ "flip-card": flip }, useEffectiveShortcuts(), {
-    preventDefault: true,
+  useViewActions({
+    "flip-card": flip,
+    "grade-again": () => grade(Rating.Again),
+    "grade-hard": () => grade(Rating.Hard),
+    "grade-good": () => grade(Rating.Good),
+    "grade-easy": () => grade(Rating.Easy),
+    "next-study-session": startNextSession,
   });
 
   if (deck.cards.length === 0) {

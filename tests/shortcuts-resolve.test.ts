@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type {
-  ShortcutActionId,
-  ShortcutOverrides,
+import {
+  SHORTCUT_ACTIONS,
+  type ShortcutActionId,
+  type ShortcutOverrides,
 } from "@/lib/shortcuts/registry";
-import { findConflict, resolveShortcuts } from "@/lib/shortcuts/resolve";
+import {
+  findConflict,
+  resolveShortcuts,
+  safeNormalize,
+} from "@/lib/shortcuts/resolve";
 
 const EXPECTED: Record<ShortcutActionId, string> = {
   "open-command-palette": "Mod+K",
@@ -16,6 +21,23 @@ const EXPECTED: Record<ShortcutActionId, string> = {
   "toggle-logs-panel": "Mod+J",
   "toggle-fullscreen": "F11",
   "toggle-theme": "Mod+Shift+L",
+  "new-deck": "Mod+N",
+  "rename-deck": "F2",
+  "delete-deck": "Mod+Backspace",
+  "study-deck": "Mod+Enter",
+  "close-tab": "Mod+W",
+  "grade-again": "1",
+  "grade-hard": "2",
+  "grade-good": "3",
+  "grade-easy": "4",
+  "next-study-session": "N",
+  "export-collection": "Mod+Shift+E",
+  "import-collection": "Mod+Shift+O",
+  "clear-logs": "Mod+Shift+K",
+  "choose-collection-folder": "Mod+Alt+F",
+  "reset-collection-folder": "Mod+Alt+R",
+  "connect-google-drive": "Mod+Alt+G",
+  "disconnect-google-drive": "Mod+Alt+D",
 };
 
 const EXPECTED_IDS = Object.keys(EXPECTED).sort();
@@ -74,5 +96,16 @@ describe("open-settings default conflict (F5 AC-008 / TC-010)", () => {
     expect(
       Object.values(effective).every((hotkeys) => hotkeys.length === 1),
     ).toBe(true);
+  });
+});
+
+describe("registry default hotkeys", () => {
+  it("should give every action a valid default hotkey held by no other action", () => {
+    const defaults = SHORTCUT_ACTIONS.map((action) =>
+      safeNormalize(action.defaultHotkey),
+    );
+
+    expect(defaults).not.toContain(null);
+    expect(new Set(defaults).size).toBe(SHORTCUT_ACTIONS.length);
   });
 });

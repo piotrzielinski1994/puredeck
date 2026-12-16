@@ -2,7 +2,9 @@ import { cn } from "@pziel/pureui";
 import { useEffect, useRef, useState } from "react";
 import type { GoogleAccount, GoogleAuth } from "@/lib/google/google-auth";
 import { createGoogleAuth } from "@/lib/google/google-auth-factory";
+import { log } from "@/lib/logging/log";
 import { useSettings } from "@/lib/settings/settings-context";
+import { useViewActions } from "@/lib/shortcuts/use-view-actions";
 
 type ConnectError = "failed" | "unconfigured";
 
@@ -53,6 +55,12 @@ export function GoogleDriveSection({ auth }: { auth?: GoogleAuth }) {
   }, [client]);
 
   const connect = async (): Promise<void> => {
+    if (account !== null || isConnecting) {
+      log.info(
+        `google: connect skipped reason=${account ? "connected" : "connecting"}`,
+      );
+      return;
+    }
     setError(null);
     setIsConnecting(true);
     const result = await client.connect();
@@ -66,10 +74,19 @@ export function GoogleDriveSection({ auth }: { auth?: GoogleAuth }) {
   };
 
   const disconnect = async (): Promise<void> => {
+    if (account === null) {
+      log.info("google: disconnect skipped reason=not-connected");
+      return;
+    }
     await client.disconnect();
     setAccount(null);
     saveGoogleAccount(undefined);
   };
+
+  useViewActions({
+    "connect-google-drive": () => void connect(),
+    "disconnect-google-drive": () => void disconnect(),
+  });
 
   return (
     <section className="mt-6 flex flex-col gap-1">

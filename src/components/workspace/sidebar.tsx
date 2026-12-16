@@ -6,12 +6,8 @@ import {
   cn,
 } from "@pziel/pureui";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useCollectionTransfer } from "@/components/workspace/use-collection-transfer";
 import { useWorkspace } from "@/components/workspace/workspace-context";
-import {
-  exportCollection,
-  importCollection,
-} from "@/lib/deck/import-export/collection-transfer";
 import type { Deck } from "@/lib/workspace/model";
 
 function RenameInput({
@@ -165,7 +161,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     selectedDeckId,
     openDeck,
     createDeck,
-    importDecks,
     renamingDeckId,
     beginRename,
     renameDeck,
@@ -178,28 +173,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     onNavigate?.();
   };
 
-  const handleExport = async (): Promise<void> => {
-    const result = await exportCollection(decks);
-    if (result.kind === "done") {
-      toast(`Exported ${result.count} decks.`);
-      return;
-    }
-    if (result.kind === "error") {
-      toast.error(result.message);
-    }
-  };
-
-  const handleImport = async (): Promise<void> => {
-    const result = await importCollection();
-    if (result.kind === "cancelled") {
-      return;
-    }
-    if (result.kind === "error") {
-      toast.error(result.message);
-      return;
-    }
-    importDecks(result.decks, result.path);
-  };
+  const { exportToFile, importFromFile } = useCollectionTransfer();
 
   return (
     <div className="flex h-full flex-col bg-muted/30">
@@ -245,11 +219,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <TransferFooterButton label="+ New deck" onClick={() => createDeck()} />
         <TransferFooterButton
           label="Export collection..."
-          onClick={() => void handleExport()}
+          onClick={() => void exportToFile()}
         />
         <TransferFooterButton
           label="Import collection..."
-          onClick={() => void handleImport()}
+          onClick={() => void importFromFile()}
         />
       </div>
     </div>

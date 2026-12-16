@@ -15,8 +15,11 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { useState } from "react";
+import { useCollectionFolder } from "@/components/settings/use-collection-folder";
 import { DeleteDeckDialog } from "@/components/workspace/delete-deck-dialog";
+import { useCollectionTransfer } from "@/components/workspace/use-collection-transfer";
 import {
+  useLogLines,
   useWorkspace,
   WorkspaceProvider,
 } from "@/components/workspace/workspace-context";
@@ -28,6 +31,11 @@ import { isDevBrowser } from "@/lib/runtime/environment";
 import { createInMemorySettingsStore } from "@/lib/settings/in-memory-store";
 import { SettingsProvider, useSettings } from "@/lib/settings/settings-context";
 import { createSettingsStore } from "@/lib/settings/store-factory";
+import {
+  SHORTCUT_ACTIONS,
+  type ShortcutAction,
+  type ShortcutActionId,
+} from "@/lib/shortcuts/registry";
 import { useEffectiveShortcuts } from "@/lib/shortcuts/use-effective-shortcuts";
 import { ThemeProvider, useThemeToggle } from "@/lib/theme/theme-context";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
@@ -36,30 +44,104 @@ import { toggleFullscreen } from "@/lib/window/toggle-fullscreen";
 import { createWindowController } from "@/lib/window/window-controller";
 import { createInMemoryCollectionStore } from "@/lib/workspace/in-memory-collection";
 
+type PaletteActionId = Exclude<ShortcutActionId, "open-command-palette">;
+
+const PALETTE_ACTIONS = SHORTCUT_ACTIONS.filter(
+  (action): action is ShortcutAction & { id: PaletteActionId } =>
+    action.id !== "open-command-palette",
+);
+
 function ShellPalette() {
   const {
     decks,
+    selectedDeckId,
     openDeck,
     openStudy,
     openSettings,
     createDeck,
+    beginRename,
     requestDeleteDeck,
+    saveActiveDeck,
+    closeActiveTab,
   } = useWorkspace();
-  const { isOpen: isPaletteOpen, setOpen: setIsPaletteOpen } = usePalette();
-  const { saveLogsPanelOpen, settings } = useSettings();
+  const { clearLogLines } = useLogLines();
+  const { exportToFile, importFromFile } = useCollectionTransfer();
+  const { chooseFolder, resetFolder } = useCollectionFolder();
+  const {
+    isOpen: isPaletteOpen,
+    setOpen: setIsPaletteOpen,
+    runAction,
+  } = usePalette();
+  const { saveLogsPanelOpen, saveSidebarCollapsed, settings } = useSettings();
   const windowController = useWindowController();
   const toggleTheme = useThemeToggle();
+  const effective = useEffectiveShortcuts();
+
+  const onSelectedDeck =
+    (verb: string, run: (deckId: string) => void) => (): void => {
+      if (selectedDeckId === null) {
+        log.info(`deck: ${verb} skipped reason=no-deck`);
+        return;
+      }
+      run(selectedDeckId);
+    };
+
+  const runs: Record<PaletteActionId, () => void> = {
+    "open-settings": openSettings,
+    "flip-card": () => runAction("flip-card"),
+    "toggle-sidebar": () => saveSidebarCollapsed(!settings.sidebarCollapsed),
+    "panel-expand": () => runAction("panel-expand"),
+    "panel-shrink": () => runAction("panel-shrink"),
+    "save-active-deck": saveActiveDeck,
+    "toggle-logs-panel": () => saveLogsPanelOpen(!settings.logsPanelOpen),
+    "toggle-fullscreen": () => void toggleFullscreen(windowController),
+    "toggle-theme": toggleTheme,
+    "new-deck": () => void createDeck(),
+    "rename-deck": onSelectedDeck("rename", beginRename),
+    "delete-deck": onSelectedDeck("delete", requestDeleteDeck),
+    "study-deck": onSelectedDeck("study", openStudy),
+    "close-tab": closeActiveTab,
+    "grade-again": () => runAction("grade-again"),
+    "grade-hard": () => runAction("grade-hard"),
+    "grade-good": () => runAction("grade-good"),
+    "grade-easy": () => runAction("grade-easy"),
+    "next-study-session": () => runAction("next-study-session"),
+    "export-collection": () => void exportToFile(),
+    "import-collection": () => void importFromFile(),
+    "clear-logs": clearLogLines,
+    "choose-collection-folder": () => void chooseFolder(),
+    "reset-collection-folder": resetFolder,
+    "connect-google-drive": () => runAction("connect-google-drive"),
+    "disconnect-google-drive": () => runAction("disconnect-google-drive"),
+  };
 
   useActionHotkeys(
     {
       "open-command-palette": () => setIsPaletteOpen(!isPaletteOpen),
-      "open-settings": openSettings,
-      "toggle-logs-panel": () => saveLogsPanelOpen(!settings.logsPanelOpen),
-      "toggle-fullscreen": () => void toggleFullscreen(windowController),
-      "toggle-theme": toggleTheme,
+      "open-settings": runs["open-settings"],
+      "toggle-logs-panel": runs["toggle-logs-panel"],
+      "toggle-fullscreen": runs["toggle-fullscreen"],
+      "toggle-theme": runs["toggle-theme"],
+      "new-deck": runs["new-deck"],
+      "study-deck": runs["study-deck"],
+      "close-tab": runs["close-tab"],
+      "export-collection": runs["export-collection"],
+      "import-collection": runs["import-collection"],
+      "clear-logs": runs["clear-logs"],
+      "choose-collection-folder": runs["choose-collection-folder"],
+      "reset-collection-folder": runs["reset-collection-folder"],
     },
-    useEffectiveShortcuts(),
+    effective,
     { preventDefault: true },
+  );
+
+  useActionHotkeys(
+    {
+      "rename-deck": runs["rename-deck"],
+      "delete-deck": runs["delete-deck"],
+    },
+    effective,
+    { preventDefault: true, ignoreInputs: true },
   );
 
   const deckCommands = decks.map((deck) => ({
@@ -73,19 +155,12 @@ function ShellPalette() {
       open={isPaletteOpen}
       onOpenChange={setIsPaletteOpen}
       commands={[
-        { key: "new-deck", name: "New deck", run: () => createDeck() },
-        { key: "open-settings", name: "Open settings", run: openSettings },
-        {
-          key: "toggle-logs-panel",
-          name: "Toggle logs panel",
-          run: () => saveLogsPanelOpen(!settings.logsPanelOpen),
-        },
-        {
-          key: "toggle-fullscreen",
-          name: "Toggle fullscreen",
-          run: () => void toggleFullscreen(windowController),
-        },
-        { key: "toggle-theme", name: "Toggle theme", run: toggleTheme },
+        ...PALETTE_ACTIONS.map((action) => ({
+          key: action.id,
+          name: action.name,
+          binding: effective[action.id][0] ?? "",
+          run: runs[action.id],
+        })),
         ...decks.map((deck) => ({
           key: `study-${deck.id}`,
           name: `Study: ${deck.name}`,

@@ -216,3 +216,14 @@ describe("MobileShell drawer safe area", () => {
     expect(drawer).not.toHaveClass("inset-y-0");
   });
 });
+
+describe("MobileShell logs toggle shares the logs panel setting", () => {
+  it("should show the logs panel instead of the workspace if logsPanelOpen is set", async () => {
+    renderMobile({ ...DEFAULT_SETTINGS, logsPanelOpen: true });
+
+    expect(
+      await screen.findByRole("region", { name: "Logs" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("No deck open")).not.toBeInTheDocument();
+  });
+});

@@ -68,6 +68,7 @@ type WorkspaceContextValue = {
   tabs: Tab[];
   deckById: (id: string) => Deck | undefined;
   saveDeck: (deck: Deck, change?: CardChange) => void;
+  saveActiveDeck: () => void;
   createDeck: () => string;
   importDecks: (incoming: Deck[], path?: string) => number;
   renameDeck: (id: string, name: string) => void;
@@ -86,6 +87,7 @@ type WorkspaceContextValue = {
   openSettings: () => void;
   setActiveTab: (id: string) => void;
   closeTab: (id: string) => void;
+  closeActiveTab: () => void;
   reorderTabs: (ids: string[]) => void;
 };
 
@@ -341,10 +343,38 @@ export function WorkspaceProvider({
     [openTabIds, activeTabId, saveOpenTabs],
   );
 
+  const closeActiveTab = useCallback(() => {
+    if (activeTabId === null) {
+      log.info("tabs: close skipped reason=no-tab");
+      return;
+    }
+    closeTab(activeTabId);
+  }, [activeTabId, closeTab]);
+
   const reorderTabs = useCallback(
     (ids: string[]) => saveOpenTabs(ids, activeTabId),
     [activeTabId, saveOpenTabs],
   );
+
+  const saveActiveDeck = useCallback(() => {
+    const deck =
+      activeTab?.kind === "deck" && activeTab.deckId
+        ? deckById(activeTab.deckId)
+        : undefined;
+    if (!deck) {
+      log.info("deck: save skipped reason=no-deck");
+      return;
+    }
+    const focused = document.activeElement;
+    if (
+      focused instanceof HTMLInputElement &&
+      !focused.hasAttribute("cmdk-input")
+    ) {
+      focused.blur();
+      return;
+    }
+    saveDeck(deck);
+  }, [activeTab, deckById, saveDeck]);
 
   const createDeck = useCallback((): string => {
     const takenNames = new Set(decks.map((deck) => deck.name));
@@ -481,6 +511,7 @@ export function WorkspaceProvider({
       tabs,
       deckById,
       saveDeck,
+      saveActiveDeck,
       createDeck,
       importDecks,
       renameDeck,
@@ -499,6 +530,7 @@ export function WorkspaceProvider({
       openSettings,
       setActiveTab,
       closeTab,
+      closeActiveTab,
       reorderTabs,
     }),
     [
@@ -509,6 +541,7 @@ export function WorkspaceProvider({
       tabs,
       deckById,
       saveDeck,
+      saveActiveDeck,
       createDeck,
       importDecks,
       renameDeck,
@@ -527,6 +560,7 @@ export function WorkspaceProvider({
       openSettings,
       setActiveTab,
       closeTab,
+      closeActiveTab,
       reorderTabs,
     ],
   );
