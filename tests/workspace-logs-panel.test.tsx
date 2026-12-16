@@ -1,3 +1,4 @@
+import { createPluginLogStream } from "@pziel/pureui";
 import {
   act,
   cleanup,
@@ -176,6 +177,56 @@ function stubMobileMatchMedia() {
     void query;
     return mql;
   }) as unknown as typeof window.matchMedia;
+}
+
+const HISTORY_STARTING = {
+  message:
+    "[2026-12-16][10:00:00][puredeck_lib::logging][INFO] puredeck starting (log file puredeck-20261216100000.log)",
+  level: 3,
+};
+const HISTORY_FAILED = {
+  message:
+    "[2026-12-16][10:00:01][puredeck_lib::logging][ERROR] google: connect failed error=offline",
+  level: 5,
+};
+const LIVE_LINE = {
+  message:
+    "[2026-12-16][10:00:02][puredeck_lib::logging][INFO] deck: open deck=d1",
+  level: 3,
+};
+
+// A launch log holding the starting + error lines, read back by the real pureui stream, plus one
+// live record the plugin pushes after the listener attaches.
+function launchLogStream() {
+  const readHistory = vi.fn(async () => [HISTORY_STARTING, HISTORY_FAILED]);
+  const attachLogger = async (
+    onRecord: (record: { message: string; level: number }) => void,
+  ) => {
+    setTimeout(() => onRecord(LIVE_LINE), 0);
+    return () => {};
+  };
+  return {
+    stream: createPluginLogStream(attachLogger, readHistory),
+    readHistory,
+  };
+}
+
+function historyRowKinds(texts: string[]): string[] {
+  return texts.map((text) =>
+    text.includes("puredeck starting")
+      ? "starting"
+      : text.includes("google: connect failed")
+        ? "failed"
+        : text.includes("deck: open deck=d1")
+          ? "live"
+          : "other",
+  );
+}
+
+async function settle() {
+  await act(async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+  });
 }
 
 const defaultMatchMedia = window.matchMedia;
@@ -587,5 +638,59 @@ describe("Logs panel mobile touch access (AC-017 / TC-020)", () => {
     const clear = within(panel).getByRole("button", { name: /clear/i });
     await user.click(clear);
     expect(lineTexts()).toEqual([]);
+  });
+});
+
+describe("Logs panel launch log history (F9 AC-015, AC-016)", () => {
+  // behavior: TC-016
+  it("should show the launch log records oldest first with the error badge, then the live line, each once if the provider subscribes after they were written", async () => {
+    const { stream } = launchLogStream();
+    renderLogsPanel(stream);
+
+    await waitFor(() =>
+      expect(historyRowKinds(lineTexts())).toEqual([
+        "starting",
+        "failed",
+        "live",
+      ]),
+    );
+    await settle();
+
+    expect(historyRowKinds(lineTexts())).toEqual([
+      "starting",
+      "failed",
+      "live",
+    ]);
+    const failedRow = within(panelRegion())
+      .getAllByRole("listitem")
+      .find((item) => item.textContent?.includes("google: connect failed"));
+    expect(
+      within(failedRow as HTMLElement).getByText(/^error$/i),
+    ).toBeInTheDocument();
+  });
+
+  // behavior: TC-017 (Clear only)
+  it("should empty the panel and not read the history again if Clear is pressed while the provider stays mounted", async () => {
+    const user = userEvent.setup();
+    const { stream, readHistory } = launchLogStream();
+    renderLogsPanel(stream);
+    await waitFor(() =>
+      expect(historyRowKinds(lineTexts())).toEqual([
+        "starting",
+        "failed",
+        "live",
+      ]),
+    );
+
+    await user.click(
+      within(panelRegion()).getByRole("button", { name: /clear/i }),
+    );
+    await settle();
+
+    expect(lineTexts()).toEqual([]);
+    expect(
+      screen.getByText("No application logs yet this session."),
+    ).toBeInTheDocument();
+    expect(readHistory).toHaveBeenCalledTimes(1);
   });
 });

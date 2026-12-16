@@ -135,7 +135,7 @@ describe("puredeck Logs panel leftovers (F2 AC-017 / TC-024)", () => {
     expect(repoFileExists("src/lib/logging/log-stream.ts")).toBe(false);
     expect(
       filesMatching(
-        /LogLineRow|LogSearchInput|LEVEL_BADGE_CLASS|SEARCH_SEGMENT_CLASS|createTauriLogStream|lib\/logging\/log-stream/,
+        /LogLineRow|LogSearchInput|LEVEL_BADGE_CLASS|SEARCH_SEGMENT_CLASS|createTauriLogStream|lib\/logging\/log-stream(?!-for-env)/,
         ["src", "tests"],
         [SELF],
       ),

@@ -31,6 +31,7 @@ pub fn run() {
             google_auth::google_disconnect,
             google_auth::google_access_token,
             logging::log_message,
+            logging::read_launch_log,
             #[cfg(desktop)]
             delta_update::update_check,
             #[cfg(desktop)]

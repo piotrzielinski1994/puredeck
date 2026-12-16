@@ -13,7 +13,7 @@ function tomlSection(manifest: string, header: string): string {
 }
 
 describe("pure-logging crate adoption (R2 AC-008 / TC-009)", () => {
-  it("should depend on pure-logging at tag pure-logging-v0.1.0 on every platform and drop chrono if the app adopts the shared crate", () => {
+  it("should depend on pure-logging at tag pure-logging-v0.2.0 on every platform and drop chrono if the app adopts the shared crate", () => {
     const manifest = readRepoFile("src-tauri/Cargo.toml");
     const dependencies = tomlSection(manifest, "[dependencies]");
 
@@ -21,7 +21,7 @@ describe("pure-logging crate adoption (R2 AC-008 / TC-009)", () => {
       /^pure-logging\s*=\s*\{[^}]*git\s*=\s*"https:\/\/github\.com\/piotrzielinski1994\/pureui"[^}]*\}/m,
     );
     expect(dependencies).toMatch(
-      /^pure-logging\s*=\s*\{[^}]*tag\s*=\s*"pure-logging-v0\.1\.0"[^}]*\}/m,
+      /^pure-logging\s*=\s*\{[^}]*tag\s*=\s*"pure-logging-v0\.2\.0"[^}]*\}/m,
     );
     expect(dependencies).toMatch(/^tauri-plugin-log\s*=/m);
     expect(manifest).not.toMatch(/^chrono\s*=/m);
