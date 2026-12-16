@@ -404,12 +404,12 @@ describe("puredeck update toast steps (F1 AC-015)", () => {
 });
 
 describe("puredeck toast dependencies (F1 AC-013 / TC-021)", () => {
-  it("should depend on @pziel/pureui ^0.23.0 and sonner ^2.0.7 with one installed sonner copy", () => {
+  it("should depend on @pziel/pureui ^0.24.0 and sonner ^2.0.7 with one installed sonner copy", () => {
     const pkg = JSON.parse(readRepoFile("package.json")) as {
       dependencies: Record<string, string>;
     };
 
-    expect(pkg.dependencies["@pziel/pureui"]).toBe("^0.23.0");
+    expect(pkg.dependencies["@pziel/pureui"]).toBe("^0.24.0");
     expect(pkg.dependencies.sonner).toBe("^2.0.7");
     expect(repoFileExists("node_modules/sonner/package.json")).toBe(true);
     expect(
