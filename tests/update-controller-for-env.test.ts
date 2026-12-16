@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createUpdateControllerForEnv } from "@/lib/updater/update-controller-for-env";
 import { captureLog } from "./helpers/capture-log";
@@ -28,28 +29,52 @@ function updateCommands(): string[] {
 }
 
 describe("update controller for env (AC-012, AC-013)", () => {
-  it("should use the noop controller and invoke no update command if there is no Tauri host", async () => {
+  // TC-011, AC-011, AC-012 - behavior + side-effect-contract: no host -> noop controller, no update command, one noop pick line.
+  it("should use the noop controller, invoke no update command and write the no_tauri_host pick line if there is no Tauri host", async () => {
     host.tauri = false;
     invoke.mockClear();
-    const controller = createUpdateControllerForEnv();
-
-    const update = await controller.check();
-
-    expect(update).toBeNull();
-    expect(updateCommands()).toEqual([]);
-  });
-
-  it.each(["android", "ios"])(
-    "should use the noop controller and invoke no update command if the Tauri host is %s",
-    async (platform) => {
-      host.tauri = true;
-      invoke.mockClear();
-      const controller = createUpdateControllerForEnv(platform);
+    const capture = captureLog();
+    try {
+      const controller = createUpdateControllerForEnv();
 
       const update = await controller.check();
 
       expect(update).toBeNull();
       expect(updateCommands()).toEqual([]);
+      expect(capture.withPrefix("update: ")).toEqual([
+        {
+          level: "info",
+          message: "update: controller=noop reason=no_tauri_host",
+        },
+      ]);
+    } finally {
+      capture.restore();
+    }
+  });
+
+  // TC-012, AC-011, AC-012 - behavior + side-effect-contract: mobile host -> noop controller, no update command, one mobile pick line.
+  it.each(["android", "ios"])(
+    "should use the noop controller, invoke no update command and write the mobile pick line if the Tauri host is %s",
+    async (platform) => {
+      host.tauri = true;
+      invoke.mockClear();
+      const capture = captureLog();
+      try {
+        const controller = createUpdateControllerForEnv(platform);
+
+        const update = await controller.check();
+
+        expect(update).toBeNull();
+        expect(updateCommands()).toEqual([]);
+        expect(capture.withPrefix("update: ")).toEqual([
+          {
+            level: "info",
+            message: `update: controller=noop reason=mobile platform=${platform}`,
+          },
+        ]);
+      } finally {
+        capture.restore();
+      }
     },
   );
 
@@ -77,13 +102,15 @@ describe("update controller for env logging", () => {
     capture.restore();
   });
 
-  it("should write update: check, install start and install done lines if the update installs", async () => {
+  // TC-013, AC-011, AC-012 - side-effect-contract: the delta pick line, then the unchanged update: lines.
+  it("should write the update: delta pick line, then check, install start and install done lines if the update installs", async () => {
     const controller = createUpdateControllerForEnv("windows");
 
     const update = await controller.check();
     await update?.downloadAndInstall(() => {});
 
     expect(capture.withPrefix("update: ").map((line) => line.message)).toEqual([
+      "update: controller=delta",
       "update: check available=true version=0.1.4",
       "update: install start version=0.1.4",
       "update: install done version=0.1.4",
@@ -111,5 +138,22 @@ describe("update controller for env logging", () => {
         message: 'update: install failed version=0.1.4 error="disk full"',
       },
     ]);
+  });
+});
+
+describe("update controller for env source (R13 AC-010)", () => {
+  // TC-010, AC-010 - structure: the app module is one createTauriUpdateController call, none of the old glue.
+  it("should hold one createTauriUpdateController call and none of the old update glue if pureui owns the controller", () => {
+    const source = readFileSync(
+      "src/lib/updater/update-controller-for-env.ts",
+      "utf8",
+    );
+
+    expect(source.match(/createTauriUpdateController\(/g) ?? []).toHaveLength(
+      1,
+    );
+    expect(source).not.toMatch(
+      /createDeltaUpdateController|createNoopUpdateController|update_check|update_install|update-progress|logUpdate|MOBILE_PLATFORM|isTauri\(\)/,
+    );
   });
 });
